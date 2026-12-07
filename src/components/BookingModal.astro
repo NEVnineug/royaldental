@@ -33,7 +33,7 @@ const groups = await getServiceGroups();
         <!-- step 1 -->
         <fieldset class="step is-active" data-step="1">
           <legend>
-            <span class="step__count">Крок 1 з 2</span>
+            <span class="step__count">Крок 1 / 2</span>
             <span class="step__title" id="booking-title">Що вас турбує?</span>
           </legend>
           <div class="options" role="radiogroup" aria-label="Оберіть послугу">
@@ -68,7 +68,7 @@ const groups = await getServiceGroups();
         <!-- step 2 -->
         <fieldset class="step" data-step="2">
           <legend>
-            <span class="step__count">Крок 2 з 2</span>
+            <span class="step__count">Крок 2 / 2</span>
             <span class="step__title">Як з вами зв’язатися?</span>
           </legend>
           <p class="small muted step__chosen">Послуга: <b data-chosen></b> <button type="button" class="linkish" data-back>змінити</button></p>
@@ -513,9 +513,11 @@ const groups = await getServiceGroups();
   // --- phone mask: +38 (0XX) XXX XX XX ---
   const formatPhone = (raw: string) => {
     let d = raw.replace(/\D/g, '');
-    if (d.startsWith('380')) d = d.slice(2);
-    else if (d.startsWith('38')) d = d.slice(2);
+    // drop the country code (ours from the "+38" prefix, or one the visitor typed/pasted)
+    if (d.startsWith('38')) d = d.slice(2);
     else if (d.startsWith('80')) d = d.slice(1);
+    // a leading 0 typed after the pre-filled "(0"
+    if (d.startsWith('00')) d = d.slice(1);
     if (d && d[0] !== '0') d = '0' + d;
     d = d.slice(0, 10);
     let out = '+38';
@@ -526,11 +528,19 @@ const groups = await getServiceGroups();
     if (d.length > 8) out += ' ' + d.slice(8, 10);
     return { out, digits: d };
   };
+  const caretToEnd = () => {
+    const n = phoneInput.value.length;
+    phoneInput.setSelectionRange(n, n);
+  };
   phoneInput.addEventListener('input', () => {
     phoneInput.value = formatPhone(phoneInput.value).out;
+    caretToEnd();
   });
   phoneInput.addEventListener('focus', () => {
     if (!phoneInput.value) phoneInput.value = '+38 (0';
+    caretToEnd();
+    // the browser may place the caret after the focus handler runs
+    requestAnimationFrame(caretToEnd);
   });
   phoneInput.addEventListener('blur', () => {
     if (formatPhone(phoneInput.value).digits.length <= 1) phoneInput.value = '';

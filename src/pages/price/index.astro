@@ -201,9 +201,13 @@ const faq = [
     text-decoration: underline;
     cursor: pointer;
   }
+  .pricing > *,
+  .pricing__nav > * {
+    min-width: 0;
+  }
   @media (max-width: 960px) {
     .pricing {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .pricing__nav {
       position: sticky;
