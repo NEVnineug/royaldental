@@ -1,0 +1,53 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { getServiceGroups } from '@/lib/content';
+const groups = await getServiceGroups();
+---
+
+<BaseLayout title="Сторінку не знайдено | Royal Dental" description="Сторінку не знайдено." noindex>
+  <section class="section nf">
+    <div class="container container--narrow center">
+      <p class="nf__code">404</p>
+      <h1>Сторінку <em class="accent">не знайдено</em></h1>
+      <p class="lead mt-2" style="margin-inline:auto">Можливо, адреса змінилася після оновлення сайту. Спробуйте почати з головної або оберіть напрям:</p>
+      <div class="nf__links">
+        {groups.map((g) => <a class="chip chip--line" href={g.href}>{g.title}</a>)}
+        <a class="chip chip--line" href="/price/">Ціни</a>
+        <a class="chip chip--line" href="/kontakty/">Контакти</a>
+      </div>
+      <div class="flex-wrap mt-4" style="justify-content:center">
+        <a class="btn btn--gold" href="/"><Icon name="arrow-left" size={18} /> На головну</a>
+        <button class="btn btn--ghost" type="button" data-book>Записатися</button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    min-height: 60vh;
+    display: grid;
+    align-items: center;
+  }
+  .nf__code {
+    font-family: var(--font-display);
+    font-size: clamp(6rem, 4rem + 10vw, 11rem);
+    line-height: 1;
+    color: var(--gold-300);
+  }
+  .nf__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+  .nf__links a {
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+  }
+  .nf__links a:hover {
+    border-color: var(--gold);
+  }
+</style>

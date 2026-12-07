@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import CourseBody from '@/components/CourseBody.astro';
+import Icon from '@/components/Icon.astro';
+import { course } from '@/data/courses';
+---
+
+<BaseLayout
+  title={`${course.title} — програма курсу | Royal Dental`}
+  canonical="/kursy/"
+  description="Програма курсу «Цифрові протоколи в стоматології»: практика на фантомі та теорія цифрового протоколу від команди Royal Dental."
+>
+  <PageHero
+    eyebrow="Програма курсу"
+    title={course.title}
+    lead={course.lead}
+    crumbs={[{ label: 'Курси', href: '/kursy/' }, { label: course.title }]}
+  >
+    <button class="btn btn--gold" type="button" data-book data-topic={`Курс «${course.title}»`}>
+      <Icon name="calendar" size={18} /> Залишити заявку
+    </button>
+  </PageHero>
+  <CourseBody />
+</BaseLayout>

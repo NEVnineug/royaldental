@@ -1,0 +1,168 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/Icon.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { getPosts, getServices, postUrl, formatDate } from '@/lib/content';
+
+const posts = await getPosts();
+const services = await getServices();
+const [first, ...rest] = posts;
+const svc = (id?: string) => services.find((s) => s.id === id)?.data.menuTitle;
+---
+
+<BaseLayout
+  title="Блог стоматології Royal Dental — корисні статті про здоров’я зубів"
+  description="Статті лікарів Royal Dental: вініри, імплантація, догляд за зубами після лікування, причини болю після пломбування."
+>
+  <PageHero
+    eyebrow="Блог"
+    title="Корисно"
+    accent="знати"
+    lead="Пояснюємо складне простими словами: як проходить лікування, як доглядати за зубами та на що звернути увагу."
+    crumbs={[{ label: 'Блог' }]}
+  />
+
+  <section class="section section--white">
+    <div class="container">
+      {
+        first && (
+          <a href={postUrl(first.id)} class="featured" data-reveal>
+            <div class="featured__media">
+              <Image src={first.data.cover} alt={first.data.coverAlt} widths={[640, 960, 1280]} sizes="(max-width: 960px) 100vw, 60vw" />
+            </div>
+            <div class="featured__body">
+              <span class="meta">
+                {svc(first.data.service) && <span class="chip">{svc(first.data.service)}</span>}
+                {formatDate(first.data.date)} · {first.data.readingTime} хв
+              </span>
+              <h2>{first.data.title}</h2>
+              <p class="muted">{first.data.description}</p>
+              <span class="link-arrow">
+                Читати статтю <Icon name="arrow-right" />
+              </span>
+            </div>
+          </a>
+        )
+      }
+      <div class="grid grid-2 mt-6">
+        {
+          rest.map((p) => (
+            <a href={postUrl(p.id)} class="post" data-reveal>
+              <div class="post__media">
+                <Image src={p.data.cover} alt={p.data.coverAlt} widths={[400, 640]} sizes="(max-width: 760px) 100vw, 20vw" />
+              </div>
+              <div class="post__body">
+                <span class="meta">
+                  {formatDate(p.data.date)} · {p.data.readingTime} хв
+                </span>
+                <h3>{p.data.title}</h3>
+                <p class="muted small">{p.data.description}</p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+  .featured {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--ivory);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow 0.4s var(--ease);
+  }
+  .featured:hover {
+    box-shadow: var(--shadow-lg);
+  }
+  .featured__media {
+    min-height: 380px;
+    overflow: hidden;
+  }
+  .featured__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    transition: transform 0.8s var(--ease);
+  }
+  .featured:hover img {
+    transform: scale(1.04);
+  }
+  .featured__body {
+    display: grid;
+    gap: 1rem;
+    align-content: center;
+    justify-items: start;
+    padding: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+  }
+  @media (max-width: 860px) {
+    .featured {
+      grid-template-columns: 1fr;
+    }
+    .featured__media {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
+  }
+  .post {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.3s, transform 0.3s var(--ease);
+  }
+  .post:hover {
+    border-color: var(--gold-300);
+    transform: translateY(-3px);
+  }
+  .post__media {
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .post__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+  }
+  .post__body {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .post h3 {
+    font-size: 1.45rem;
+  }
+  @media (max-width: 520px) {
+    .post {
+      grid-template-columns: 1fr;
+    }
+    .post__media {
+      aspect-ratio: 16 / 9;
+    }
+  }
+</style>

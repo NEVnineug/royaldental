@@ -1,0 +1,71 @@
+---
+import Icon from './Icon.astro';
+import { site } from '@/data/site';
+
+interface Props {
+  items: { label: string; href?: string }[];
+  dark?: boolean;
+}
+const { items, dark = false } = Astro.props;
+const all = [{ label: 'Головна', href: '/' }, ...items];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: all.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    ...(c.href ? { item: new URL(c.href, site.url).href } : {}),
+  })),
+};
+---
+
+<nav class:list={['crumbs', { 'crumbs--dark': dark }]} aria-label="Хлібні крихти">
+  <ol role="list">
+    {
+      all.map((c, i) => (
+        <li>
+          {c.href && i < all.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+          {i < all.length - 1 && <Icon name="chevron-right" size={14} />}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+<style>
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+  .crumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .crumbs a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--gold-600);
+  }
+  .crumbs [aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .crumbs--dark ol {
+    color: rgba(255, 255, 255, 0.6);
+  }
+  .crumbs--dark [aria-current] {
+    color: #fff;
+  }
+  .crumbs--dark a:hover {
+    color: var(--gold-300);
+  }
+</style>

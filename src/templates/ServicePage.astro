@@ -1,0 +1,770 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/Icon.astro';
+import ServiceCard from '@/components/ServiceCard.astro';
+import CaseCard from '@/components/CaseCard.astro';
+import PriceList from '@/components/PriceList.astro';
+import Faq from '@/components/Faq.astro';
+import VideoLite from '@/components/VideoLite.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { site, categories } from '@/data/site';
+import { getPrices, priceDisclaimer } from '@/data/prices';
+import { getServices, getCasesByIds, getPosts, postUrl, formatDate, type Service } from '@/lib/content';
+import { zoomSrc } from '@/lib/images';
+
+interface Props {
+  service: Service;
+}
+const { service } = Astro.props;
+const d = service.data;
+const { Content, headings } = await render(service);
+
+const all = await getServices();
+const cat = categories[d.category];
+const hub = all.find((s) => s.data.path === cat.href);
+const isHub = hub?.id === service.id;
+const parent = d.parent ? all.find((s) => s.id === d.parent) : undefined;
+
+const crumbs: { label: string; href?: string }[] = [{ label: 'Послуги', href: '/poslugy/' }];
+if (hub && !isHub) crumbs.push({ label: hub.data.menuTitle, href: hub.data.path });
+if (parent && parent.id !== hub?.id) crumbs.push({ label: parent.data.menuTitle, href: parent.data.path });
+crumbs.push({ label: d.menuTitle });
+
+// Hub pages list every service of their direction; parents (e.g. orthodontics) list their children.
+const children = isHub
+  ? all.filter((s) => s.data.category === d.category && s.id !== service.id)
+  : all.filter((s) => s.data.parent === service.id);
+
+const prices = getPrices(d.prices);
+const cases = await getCasesByIds(d.cases);
+const related = d.related.map((id) => all.find((s) => s.id === id)).filter((s): s is Service => !!s);
+const posts = (await getPosts()).filter((p) => p.data.service === service.id).slice(0, 3);
+const gallery = await Promise.all(d.gallery.map(async (g) => ({ ...g, zoom: await zoomSrc(g.src) })));
+
+const toc = [
+  d.benefits.length && { id: 'perevagy', label: 'Переваги' },
+  headings.length && { id: 'pro-poslugu', label: 'Про послугу' },
+  d.steps.length && { id: 'etapy', label: 'Етапи' },
+  prices.length && { id: 'ciny', label: 'Ціни' },
+  cases.length && { id: 'roboty', label: 'Роботи' },
+  d.faq.length && { id: 'faq', label: 'Питання' },
+].filter(Boolean) as { id: string; label: string }[];
+
+const og = await getImage({ src: d.hero, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalProcedure',
+  name: d.h1,
+  description: d.description,
+  url: new URL(d.path, site.url).href,
+  image: new URL(og.src, site.url).href,
+  provider: { '@id': `${site.url}/#clinic` },
+  ...(prices.length
+    ? {
+        offers: prices
+          .filter((p) => /\d/.test(p.price))
+          .map((p) => ({
+            '@type': 'Offer',
+            name: p.name,
+            price: p.price.replace(/[^\d]/g, ''),
+            priceCurrency: p.price.includes('€') ? 'EUR' : 'UAH',
+          })),
+      }
+    : {}),
+};
+---
+
+<BaseLayout title={d.title} description={d.description} image={d.hero} schema={schema}>
+  <PageHero eyebrow={d.eyebrow} title={d.h1} lead={d.lead} crumbs={crumbs} image={d.hero} imageAlt={d.heroAlt} imagePosition="center 30%">
+    <button class="btn btn--gold" type="button" data-book data-service={service.id}>
+      <Icon name="calendar" size={18} /> Записатися на консультацію
+    </button>
+    {
+      prices.length > 0 && (
+        <a class="btn btn--ghost" href="#ciny">
+          <Icon name="wallet" size={18} /> Ціни
+        </a>
+      )
+    }
+    {
+      d.facts.length > 0 && (
+        <dl class="facts" slot="aside">
+          {d.facts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+  </PageHero>
+
+  {
+    toc.length > 2 && (
+      <nav class="subnav" aria-label="Розділи сторінки" data-subnav>
+        <div class="container subnav__inner">
+          <ul role="list">
+            {toc.map((t) => (
+              <li>
+                <a href={`#${t.id}`}>{t.label}</a>
+              </li>
+            ))}
+          </ul>
+          <button class="btn btn--gold btn--sm subnav__cta" type="button" data-book data-service={service.id}>
+            Записатися
+          </button>
+        </div>
+      </nav>
+    )
+  }
+
+  {
+    children.length > 0 && (
+      <section class="section section--tight">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">{isHub ? 'Послуги напряму' : 'Оберіть метод'}</p>
+            <h2>
+              {isHub ? 'Що ми робимо в напрямі' : 'Методи'} <em class="accent">«{d.menuTitle}»</em>
+            </h2>
+          </div>
+          <div class="grid grid-3">
+            {children.map((s) => (
+              <ServiceCard service={s} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    d.benefits.length > 0 && (
+      <section class="section section--white" id="perevagy">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Переваги</p>
+            <h2>
+              Чому <em class="accent">{d.menuTitle.toLowerCase()}</em> в Royal Dental
+            </h2>
+          </div>
+          <ul class="benefits" role="list">
+            {d.benefits.map((b, i) => (
+              <li class="benefit" data-reveal style={`--delay:${i * 60}ms`}>
+                <span class="benefit__num">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{b.title}</h3>
+                <p>{b.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" id="pro-poslugu">
+    <div class="container article">
+      <div class="prose article__body">
+        <Content />
+      </div>
+      <aside class="article__aside">
+        <div class="book-card">
+          <span class="book-card__icon"><Icon name={d.icon} size={26} /></span>
+          <p class="book-card__title">{d.menuTitle}</p>
+          {
+            d.priceFrom && (
+              <p class="book-card__price">
+                <small>Вартість</small>
+                {d.priceFrom}
+              </p>
+            )
+          }
+          <ul class="book-card__perks" role="list">
+            <li><Icon name="check" size={16} /> План і кошторис на першому візиті</li>
+            <li><Icon name="check" size={16} /> Безкоштовна онлайн-консультація</li>
+            <li><Icon name="check" size={16} /> Власна цифрова лабораторія</li>
+          </ul>
+          <button class="btn btn--gold btn--block" type="button" data-book data-service={service.id}>Записатися</button>
+          <div class="book-card__phones">
+            {site.phones.map((p) => <a href={p.href}><Icon name="phone" size={16} /> {p.display}</a>)}
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {
+    d.steps.length > 0 && (
+      <section class="section section--dark" id="etapy">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Етапи</p>
+            <h2>
+              Як проходить <em class="accent">лікування</em>
+            </h2>
+          </div>
+          <ol class="steps" role="list">
+            {d.steps.map((s, i) => (
+              <li class="step" data-reveal style={`--delay:${i * 80}ms`}>
+                <span class="step__num">{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    gallery.length > 0 && (
+      <section class="section section--tight">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Фотопротокол</p>
+            <h2>{d.galleryTitle ?? 'Як це виглядає'}</h2>
+          </div>
+          <ul class="gallery" role="list">
+            {gallery.map((g, i) => (
+              <li class:list={{ 'gallery__wide': i % 5 === 0 }}>
+                <a href={g.zoom} data-lightbox="service" data-caption={g.alt}>
+                  <Image src={g.src} alt={g.alt} widths={[400, 700, 1000]} sizes="(max-width: 760px) 100vw, 33vw" />
+                  <span class="gallery__zoom" aria-hidden="true">
+                    <Icon name="expand" size={18} />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    prices.length > 0 && (
+      <section class="section section--white" id="ciny">
+        <div class="container prices">
+          <div class="prices__intro">
+            <p class="eyebrow">Ціни</p>
+            <h2>
+              Вартість <em class="accent">{d.menuTitle.toLowerCase()}</em>
+            </h2>
+            <p class="muted">{d.priceNote ?? priceDisclaimer}</p>
+            <div class="flex-wrap">
+              <button class="btn btn--gold" type="button" data-book data-service={service.id}>
+                Отримати кошторис
+              </button>
+              <a class="btn btn--ghost" href="/price/">
+                Усі ціни <Icon name="arrow-right" size={18} />
+              </a>
+            </div>
+          </div>
+          <div class="prices__list">
+            <PriceList items={prices} links={false} />
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    cases.length > 0 && (
+      <section class="section section--sand" id="roboty">
+        <div class="container">
+          <div class="section-head section-head--split">
+            <div class="stack">
+              <p class="eyebrow">Наші роботи</p>
+              <h2>
+                Результати <em class="accent">пацієнтів</em>
+              </h2>
+            </div>
+            <a class="btn btn--ghost" href="/nashi-roboty/">
+              Усі роботи <Icon name="arrow-right" size={18} />
+            </a>
+          </div>
+          <div class="grid grid-3">
+            {cases.slice(0, 3).map((c) => (
+              <CaseCard item={c} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    d.videos.length > 0 && (
+      <section class="section section--tight">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Відео</p>
+            <h2>
+              Подивіться <em class="accent">процес</em>
+            </h2>
+          </div>
+          <div class="grid grid-2">
+            {d.videos.map((id) => (
+              <VideoLite id={id} title={d.menuTitle} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    d.faq.length > 0 && (
+      <section class="section section--white" id="faq">
+        <div class="container container--narrow">
+          <div class="section-head section-head--center">
+            <p class="eyebrow">Питання та відповіді</p>
+            <h2>
+              Часті <em class="accent">запитання</em>
+            </h2>
+          </div>
+          <Faq items={d.faq} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    (related.length > 0 || posts.length > 0) && (
+      <section class="section section--tight">
+        <div class="container related">
+          {related.length > 0 && (
+            <div>
+              <p class="eyebrow">Також може знадобитися</p>
+              <div class="related__list">
+                {related.map((s) => (
+                  <ServiceCard service={s} variant="compact" />
+                ))}
+              </div>
+            </div>
+          )}
+          {posts.length > 0 && (
+            <div>
+              <p class="eyebrow">Читайте в блозі</p>
+              <ul class="posts" role="list">
+                {posts.map((p) => (
+                  <li>
+                    <a href={postUrl(p.id)} class="post-link">
+                      <span class="post-link__meta">
+                        {formatDate(p.data.date)} · {p.data.readingTime} хв
+                      </span>
+                      <span class="post-link__title">{p.data.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand service={service.id} />
+</BaseLayout>
+
+<style>
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .facts div {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1rem 1.1rem;
+    background: var(--paper);
+  }
+  .facts dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .facts dd {
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  /* sticky in-page nav */
+  .subnav {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-block: 1px solid var(--line);
+  }
+  .subnav__inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 56px;
+  }
+  .subnav ul {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: 1;
+  }
+  .subnav a {
+    display: block;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s;
+  }
+  .subnav a:hover,
+  .subnav a.is-active {
+    background: var(--gold-100);
+    color: var(--ink);
+  }
+  @media (max-width: 760px) {
+    .subnav__cta {
+      display: none;
+    }
+  }
+
+  /* benefits */
+  .benefits {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .benefit {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    padding: 2rem 1.75rem 2rem 0;
+  }
+  .benefit + .benefit {
+    padding-left: 1.75rem;
+    border-left: 1px solid var(--line);
+  }
+  .benefit__num {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--gold);
+  }
+  .benefit h3 {
+    font-size: 1.45rem;
+  }
+  .benefit p {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  @media (max-width: 1100px) {
+    .benefit + .benefit {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .benefit {
+      border-bottom: 1px solid var(--line);
+      padding-right: 0;
+    }
+  }
+
+  /* article + aside */
+  .article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .article__body {
+    max-width: 72ch;
+  }
+  .article__aside {
+    position: sticky;
+    top: calc(var(--header-h) + 80px);
+  }
+  .book-card {
+    display: grid;
+    gap: 1rem;
+    padding: 1.75rem;
+    border-radius: var(--radius);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  .book-card__icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: var(--gold-100);
+    color: var(--gold-600);
+  }
+  .book-card__title {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .book-card__price {
+    display: grid;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .book-card__price small {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .book-card__perks {
+    display: grid;
+    gap: 0.5rem;
+    font-size: var(--fs-sm);
+    padding-block: 1rem;
+    border-block: 1px solid var(--line);
+  }
+  .book-card__perks li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .book-card__perks :global(svg) {
+    color: var(--gold);
+    margin-top: 4px;
+    flex: none;
+  }
+  .book-card__phones {
+    display: grid;
+    gap: 0.35rem;
+    justify-items: center;
+  }
+  .book-card__phones a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  @media (max-width: 960px) {
+    .article {
+      grid-template-columns: 1fr;
+    }
+    .article__aside {
+      position: static;
+    }
+  }
+
+  /* steps */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 1.25rem;
+    counter-reset: step;
+  }
+  .step {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    padding: 1.75rem 1.5rem;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line-dark);
+  }
+  .step__num {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: #fff;
+    font-weight: 800;
+  }
+  .step h3 {
+    font-size: 1.4rem;
+  }
+  .step p {
+    font-size: var(--fs-sm);
+  }
+
+  /* gallery */
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .gallery li {
+    aspect-ratio: 3 / 2;
+  }
+  .gallery__wide {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .gallery li.gallery__wide {
+    aspect-ratio: auto;
+  }
+  .gallery a {
+    position: relative;
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .gallery img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s var(--ease);
+  }
+  .gallery a:hover img {
+    transform: scale(1.05);
+  }
+  .gallery__zoom {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--ink);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .gallery a:hover .gallery__zoom,
+  .gallery a:focus-visible .gallery__zoom {
+    opacity: 1;
+  }
+  @media (max-width: 760px) {
+    .gallery {
+      grid-template-columns: 1fr 1fr;
+    }
+    .gallery__wide {
+      grid-row: auto;
+    }
+    .gallery li.gallery__wide {
+      aspect-ratio: 3 / 2;
+    }
+  }
+
+  /* prices */
+  .prices {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .prices__intro {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .prices__list {
+    padding: 0.5rem 2rem;
+    border-radius: var(--radius);
+    background: var(--ivory);
+    border: 1px solid var(--line);
+  }
+  @media (max-width: 960px) {
+    .prices {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .prices__list {
+      padding: 0.25rem 1.1rem;
+    }
+  }
+
+  /* related */
+  .related {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
+  }
+  .related__list,
+  .posts {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .post-link {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--paper);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.3s, transform 0.3s var(--ease);
+  }
+  .post-link:hover {
+    border-color: var(--gold-300);
+    transform: translateY(-2px);
+  }
+  .post-link__meta {
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+  .post-link__title {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+</style>
+
+<script>
+  // Highlight the section currently in view in the sticky sub-navigation.
+  const nav = document.querySelector<HTMLElement>('[data-subnav]');
+  if (nav) {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+    const map = new Map(links.map((a) => [a.hash.slice(1), a]));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((l) => l.classList.remove('is-active'));
+          const a = map.get(e.target.id);
+          if (a) {
+            a.classList.add('is-active');
+            const ul = a.closest('ul')!;
+            ul.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
+          }
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    map.forEach((_, id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+  }
+</script>

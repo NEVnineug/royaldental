@@ -454,9 +454,21 @@ const groups = await getServiceGroups();
     form.closest('.booking__main')?.scrollTo({ top: 0 });
   };
 
-  const open = (serviceKey?: string) => {
+  const open = (serviceKey?: string, topic?: string) => {
     form.reset();
     show('1');
+    form.querySelector('[data-custom-topic]')?.remove();
+    if (topic) {
+      // Requests that are not a dental service (e.g. a course) skip straight to the contact step.
+      const r = Object.assign(document.createElement('input'), { type: 'radio', name: 'service', value: topic, checked: true, hidden: true });
+      r.dataset.customTopic = '';
+      form.querySelector('[data-step="1"] .options')!.append(r);
+      dialog.showModal();
+      document.documentElement.style.overflow = 'hidden';
+      form.querySelector('[data-chosen]')!.textContent = topic;
+      show('2');
+      return;
+    }
     if (serviceKey) {
       const radio = form.querySelector<HTMLInputElement>(`input[name=service][data-key="${serviceKey}"]`);
       if (radio) radio.checked = true;
@@ -483,7 +495,7 @@ const groups = await getServiceGroups();
     if (!trigger) return;
     e.preventDefault();
     lastTrigger = trigger;
-    open(trigger.dataset.service);
+    open(trigger.dataset.service, trigger.dataset.topic);
   });
   if (location.hash === '#zapys') open();
 

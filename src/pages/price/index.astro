@@ -1,0 +1,268 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import PriceList from '@/components/PriceList.astro';
+import Icon from '@/components/Icon.astro';
+import Faq from '@/components/Faq.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { priceGroups, priceDisclaimer } from '@/data/prices';
+
+const faq = [
+  {
+    q: 'Від чого залежить остаточна вартість лікування?',
+    a: 'Від клінічної ситуації: кількості зубів, стану кісткової тканини, обраних матеріалів і систем. Тому точний кошторис лікар складає після консультації та діагностики — і погоджує з вами до початку лікування.',
+  },
+  {
+    q: 'Чи можна дізнатися ціну без візиту в клініку?',
+    a: 'Так. Онлайн-консультація лікаря безкоштовна: надішліть фото або опишіть ситуацію в Viber чи Telegram — і ви отримаєте попередній план та орієнтовну вартість.',
+  },
+  {
+    q: 'Чому частина цін вказана в євро?',
+    a: 'Вартість імплантів, кераміки та ортодонтичних систем залежить від цін іноземних виробників, тому орієнтир вказано в євро. Актуальну суму в гривнях уточнить адміністратор.',
+  },
+];
+---
+
+<BaseLayout
+  title="Ціни на стоматологічні послуги у Львові 2026 | Royal Dental"
+  description="Прайс Royal Dental: консультація, гігієна, відбілювання, лікування карієсу та каналів під мікроскопом, вініри від 450 €, імпланти від 450 €, брекети та елайнери."
+>
+  <PageHero
+    eyebrow="Ціни"
+    title="Прозорі ціни"
+    accent="без доплат"
+    lead={priceDisclaimer}
+    crumbs={[{ label: 'Ціни' }]}
+  >
+    <button class="btn btn--gold" type="button" data-book data-service="online">
+      <Icon name="video" size={18} /> Дізнатися вартість онлайн
+    </button>
+  </PageHero>
+
+  <section class="section section--white">
+    <div class="container pricing" data-pricing>
+      <aside class="pricing__nav">
+        <label class="pricing__search">
+          <Icon name="search" size={18} />
+          <span class="sr-only">Пошук послуги</span>
+          <input type="search" class="input" placeholder="Знайти послугу…" data-price-search autocomplete="off" />
+        </label>
+        <nav aria-label="Категорії цін">
+          <ul role="list">
+            {
+              priceGroups.map((g) => (
+                <li>
+                  <a href={`#${g.id}`} data-price-link={g.id}>
+                    <Icon name={g.icon} size={18} />
+                    {g.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </aside>
+
+      <div class="pricing__groups">
+        {
+          priceGroups.map((g) => (
+            <section class="pgroup" id={g.id} data-price-group>
+              <h2 class="pgroup__title">
+                <span class="pgroup__icon">
+                  <Icon name={g.icon} size={22} />
+                </span>
+                {g.title}
+              </h2>
+              <PriceList items={g.items} />
+            </section>
+          ))
+        }
+        <p class="pricing__empty" data-price-empty hidden>
+          Нічого не знайдено. Спробуйте інший запит або <button type="button" data-book data-service="online">запитайте лікаря</button>.
+        </p>
+        <p class="pricing__note">
+          <Icon name="info" size={18} />
+          {priceDisclaimer} Актуальну суму в гривнях для цін, вказаних у євро, уточнюйте в адміністратора.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="section-head section-head--center">
+        <p class="eyebrow">Питання про оплату</p>
+        <h2>Часті <em class="accent">запитання</em></h2>
+      </div>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <CtaBand title="Отримайте точний" accent="кошторис" text="Після консультації та діагностики ви отримаєте детальний план лікування з вартістю кожного етапу — без прихованих доплат." service="consult-full" />
+</BaseLayout>
+
+<style>
+  .pricing {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .pricing__nav {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: 1.25rem;
+  }
+  .pricing__search {
+    position: relative;
+    display: block;
+  }
+  .pricing__search :global(svg) {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .pricing__search .input {
+    padding-left: 2.75rem;
+  }
+  .pricing__nav ul {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .pricing__nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+  }
+  .pricing__nav a:hover,
+  .pricing__nav a.is-active {
+    background: var(--gold-100);
+    color: var(--ink);
+  }
+  .pricing__nav a :global(svg) {
+    color: var(--gold);
+    flex: none;
+  }
+  .pricing__groups {
+    display: grid;
+    gap: 3rem;
+  }
+  .pgroup__title {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: var(--fs-h3);
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  .pgroup__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--navy);
+    color: var(--gold-300);
+    flex: none;
+  }
+  .pricing__note {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--gold-100);
+    font-size: var(--fs-sm);
+  }
+  .pricing__note :global(svg) {
+    flex: none;
+    color: var(--gold-600);
+    margin-top: 3px;
+  }
+  .pricing__empty {
+    color: var(--muted);
+  }
+  .pricing__empty button {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--gold-600);
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  @media (max-width: 960px) {
+    .pricing {
+      grid-template-columns: 1fr;
+    }
+    .pricing__nav {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 5;
+      margin-inline: calc(var(--gutter) * -1);
+      padding: 0.75rem var(--gutter);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      gap: 0.75rem;
+    }
+    .pricing__nav ul {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .pricing__nav a {
+      white-space: nowrap;
+      padding: 0.45rem 0.8rem;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-pricing]');
+  if (root) {
+    const input = root.querySelector<HTMLInputElement>('[data-price-search]')!;
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-price-group]')];
+    const empty = root.querySelector<HTMLElement>('[data-price-empty]')!;
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      let total = 0;
+      groups.forEach((g) => {
+        let n = 0;
+        g.querySelectorAll<HTMLElement>('[data-price-row]').forEach((row) => {
+          const hit = !q || (row.dataset.search ?? '').includes(q);
+          row.hidden = !hit;
+          if (hit) n++;
+        });
+        g.hidden = n === 0;
+        total += n;
+      });
+      empty.hidden = total > 0;
+    });
+
+    // active category in the side navigation
+    const links = new Map([...root.querySelectorAll<HTMLAnchorElement>('[data-price-link]')].map((a) => [a.dataset.priceLink!, a]));
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((a) => a.classList.remove('is-active'));
+          const a = links.get(e.target.id);
+          a?.classList.add('is-active');
+          a?.parentElement?.parentElement?.scrollTo({ left: (a?.offsetLeft ?? 0) - 16, behavior: 'smooth' });
+        }),
+      { rootMargin: '-30% 0px -60% 0px' },
+    );
+    groups.forEach((g) => io.observe(g));
+  }
+</script>

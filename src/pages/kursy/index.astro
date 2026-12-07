@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import CourseBody from '@/components/CourseBody.astro';
+import Icon from '@/components/Icon.astro';
+import { course } from '@/data/courses';
+import labImg from '@/assets/clinic/lab.jpg';
+---
+
+<BaseLayout
+  title="Курси для стоматологів — цифрові протоколи | Royal Dental Львів"
+  description="Практично-теоретичний курс «Цифрові протоколи в стоматології» від команди Royal Dental: сканування 3Shape, Smile Design, препарування під вініри, фіксація Emax і Empress."
+>
+  <PageHero
+    eyebrow="Курси для лікарів і техніків"
+    title={course.title}
+    lead={course.lead}
+    crumbs={[{ label: 'Курси' }]}
+    image={labImg}
+    imageAlt="Цифрова лабораторія Royal Dental"
+  >
+    <button class="btn btn--gold" type="button" data-book data-topic={`Курс «${course.title}»`}>
+      <Icon name="calendar" size={18} /> Залишити заявку
+    </button>
+    <a class="btn btn--ghost" href={`/kursy/${course.slug}/`}>Програма курсу</a>
+  </PageHero>
+  <CourseBody />
+</BaseLayout>

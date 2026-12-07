@@ -1,0 +1,86 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import ServiceCard from '@/components/ServiceCard.astro';
+import Icon from '@/components/Icon.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { getServiceGroups } from '@/lib/content';
+
+const groups = await getServiceGroups();
+---
+
+<BaseLayout
+  title="Стоматологічні послуги у Львові — повний перелік | Royal Dental"
+  description="Усі послуги Royal Dental: вініри, коронки, відбілювання, імплантація, протезування, брекети, елайнери, лікування під мікроскопом, гігієна, дитяча стоматологія."
+>
+  <PageHero
+    eyebrow="Послуги"
+    title="Повний цикл стоматології"
+    accent="під одним дахом"
+    lead="Від професійної гігієни до повної реабілітації посмішки. Оберіть напрям — або почніть з консультації, і лікар підкаже, що потрібно саме вам."
+    crumbs={[{ label: 'Послуги' }]}
+  >
+    <button class="btn btn--gold" type="button" data-book>
+      <Icon name="calendar" size={18} /> Записатися на консультацію
+    </button>
+    <button class="btn btn--ghost" type="button" data-book data-service="online">Онлайн — безкоштовно</button>
+    <nav class="jump" slot="aside" aria-label="Напрями">
+      {
+        groups.map((g) => (
+          <a href={`#${g.key}`} class="chip chip--line">
+            {g.title}
+          </a>
+        ))
+      }
+    </nav>
+  </PageHero>
+
+  {
+    groups.map((g, i) => {
+      const hub = g.items.find((s) => s.data.path === g.href);
+      const items = g.items.filter((s) => s !== hub);
+      return (
+        <section class:list={['section', i % 2 === 0 ? 'section--white' : '']} id={g.key}>
+          <div class="container">
+            <div class="section-head section-head--split">
+              <div class="stack">
+                <p class="eyebrow">{String(i + 1).padStart(2, '0')} · Напрям</p>
+                <h2>{g.title}</h2>
+                <p class="muted">{g.text}</p>
+              </div>
+              {hub && (
+                <a class="btn btn--ghost" href={hub.data.path}>
+                  Про напрям <Icon name="arrow-right" size={18} />
+                </a>
+              )}
+            </div>
+            <div class="grid grid-3">
+              {items.map((s) => (
+                <ServiceCard service={s} />
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <CtaBand title="Не знаєте, що обрати?" accent="Запитайте лікаря" text="Опишіть ситуацію або надішліть фото — лікар безкоштовно порадить оптимальний варіант лікування та зорієнтує за вартістю." />
+</BaseLayout>
+
+<style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .jump a {
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    font-size: var(--fs-sm);
+  }
+  .jump a:hover {
+    border-color: var(--gold);
+    color: var(--gold-600);
+  }
+</style>

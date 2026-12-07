@@ -1,0 +1,141 @@
+---
+import Icon from './Icon.astro';
+import { course } from '@/data/courses';
+import { site } from '@/data/site';
+---
+
+<section class="section section--white">
+  <div class="container course">
+    <div class="course__program">
+      <div class="block">
+        <p class="eyebrow">Практика</p>
+        <h2>Робота <em class="accent">на фантомі</em></h2>
+        <ol role="list" class="plist">
+          {course.practice.map((x, i) => <li><span>{String(i + 1).padStart(2, '0')}</span>{x}</li>)}
+        </ol>
+      </div>
+      <div class="block">
+        <p class="eyebrow">Теорія</p>
+        <h2>Цифровий <em class="accent">протокол</em></h2>
+        <ol role="list" class="plist">
+          {course.theory.map((x, i) => <li><span>{String(i + 1).padStart(2, '0')}</span>{x}</li>)}
+        </ol>
+      </div>
+    </div>
+    <aside class="course__aside">
+      <div class="info">
+        <p class="info__title">Для кого</p>
+        <ul role="list">
+          {course.audience.map((a) => <li><Icon name="check" size={16} /> {a}</li>)}
+        </ul>
+        <p class="info__title">Хто веде</p>
+        <p>Команда спеціалістів Royal Dental — лікарі та техніки, які щодня працюють за цифровим протоколом.</p>
+        <p class="info__title">Де</p>
+        <p>{course.location}</p>
+        <p class="info__title">Дата</p>
+        <p>Дату наступного потоку уточнюйте — залиште заявку, і ми повідомимо про набір.</p>
+        <button class="btn btn--gold btn--block" type="button" data-book data-topic={`Курс «${course.title}»`}>Залишити заявку</button>
+        <div class="info__phones">
+          {site.phones.map((p) => <a href={p.href}><Icon name="phone" size={16} /> {p.display}</a>)}
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .course {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .course__program {
+    display: grid;
+    gap: 3.5rem;
+  }
+  .block {
+    display: grid;
+    gap: 1rem;
+  }
+  .plist {
+    display: grid;
+    margin-top: 0.5rem;
+  }
+  .plist li {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .plist span {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--gold);
+    line-height: 1.3;
+  }
+  .course__aside {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+  .info {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.75rem;
+    border-radius: var(--radius);
+    background: var(--navy);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: var(--fs-sm);
+  }
+  .info__title {
+    margin-top: 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-300);
+  }
+  .info__title:first-child {
+    margin-top: 0;
+  }
+  .info ul {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .info li {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .info li :global(svg) {
+    color: var(--gold-300);
+    margin-top: 3px;
+    flex: none;
+  }
+  .info .btn {
+    margin-top: 1rem;
+  }
+  .info__phones {
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+    margin-top: 0.5rem;
+  }
+  .info__phones a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  @media (max-width: 960px) {
+    .course {
+      grid-template-columns: 1fr;
+    }
+    .course__aside {
+      position: static;
+    }
+  }
+</style>

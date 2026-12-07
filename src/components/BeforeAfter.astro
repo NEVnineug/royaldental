@@ -29,7 +29,28 @@ const {
   class: cls,
 } = Astro.props;
 const loading = eager ? 'eager' : 'lazy';
+// Photos shot with a different crop can't be overlaid convincingly → show them side by side.
+const rb = before.width / before.height;
+const ra = after.width / after.height;
+const split = Math.abs(rb - ra) / ra > 0.06;
+const [rw, rh = 1] = ratio.split('/').map(Number);
+const halfRatio = (rw / rh / 2).toFixed(4);
+const half = sizes.replace(/(\d+)vw/g, (_, n) => `${Math.round(+n / 2)}vw`);
 ---
+
+{
+  split ? (
+    <div class:list={['ba-split', cls]} style={`--ratio:${halfRatio}`}>
+      <figure>
+        <Image src={before} alt={`${alt} — до`} widths={widths} sizes={half} loading={loading} />
+        <figcaption class="ba__label ba__label--before">До</figcaption>
+      </figure>
+      <figure>
+        <Image src={after} alt={`${alt} — після`} widths={widths} sizes={half} loading={loading} />
+        <figcaption class="ba__label ba__label--after">Після</figcaption>
+      </figure>
+    </div>
+  ) : (
 
 <div class:list={['ba', cls]} style={`--pos:${start}%; aspect-ratio:${ratio}`} data-ba>
   <Image src={after} alt={`${alt} — після`} widths={widths} sizes={sizes} loading={loading} class="ba__img" />
@@ -45,6 +66,8 @@ const loading = eager ? 'eager' : 'lazy';
   </span>
   <input class="ba__range" type="range" min="0" max="100" value={start} aria-label={`Порівняння: ${alt}. Перетягніть, щоб побачити до і після`} />
 </div>
+  )
+}
 
 <style>
   .ba {
@@ -131,6 +154,34 @@ const loading = eager ? 'eager' : 'lazy';
   }
   .ba {
     cursor: ew-resize;
+  }
+  .ba-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--sand);
+  }
+  .ba-split figure {
+    position: relative;
+    aspect-ratio: var(--ratio);
+  }
+  .ba-split :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ba-split .ba__label {
+    top: auto;
+    bottom: 0.75rem;
+  }
+  .ba-split .ba__label--before {
+    left: 0.75rem;
+  }
+  .ba-split .ba__label--after {
+    right: auto;
+    left: 0.75rem;
   }
   /* keyboard/screen-reader control; pointer input is handled on the container */
   .ba__range {

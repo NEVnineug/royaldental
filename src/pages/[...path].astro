@@ -1,0 +1,30 @@
+---
+/**
+ * Service pages and blog posts share the root URL space (as on the original WordPress site),
+ * so a single catch-all route renders both.
+ */
+import ServicePage from '@/templates/ServicePage.astro';
+import PostPage from '@/templates/PostPage.astro';
+import { getServices, getPosts, type Service, type Post } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const services = await getServices();
+  const posts = await getPosts();
+  const strip = (p: string) => p.replace(/^\/|\/$/g, '');
+  const seen = new Set<string>();
+  const check = (p: string) => {
+    if (seen.has(p)) throw new Error(`Duplicate URL: /${p}/`);
+    seen.add(p);
+    return p;
+  };
+  return [
+    ...services.map((s) => ({ params: { path: check(strip(s.data.path)) }, props: { kind: 'service' as const, entry: s } })),
+    ...posts.map((p) => ({ params: { path: check(p.id) }, props: { kind: 'post' as const, entry: p } })),
+  ];
+}
+
+type Props = { kind: 'service'; entry: Service } | { kind: 'post'; entry: Post };
+const props = Astro.props as Props;
+---
+
+{props.kind === 'service' ? <ServicePage service={props.entry} /> : <PostPage post={props.entry} />}

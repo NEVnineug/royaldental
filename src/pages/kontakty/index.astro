@@ -1,0 +1,180 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/Icon.astro';
+import MapEmbed from '@/components/MapEmbed.astro';
+import Faq from '@/components/Faq.astro';
+import { site } from '@/data/site';
+
+const faq = [
+  {
+    q: 'Як записатися на прийом?',
+    a: 'Зателефонуйте за одним із номерів або залиште заявку на сайті — адміністратор передзвонить і підбере зручний час.',
+  },
+  {
+    q: 'Чи можна отримати консультацію, не приходячи в клініку?',
+    a: 'Так, онлайн-консультація лікаря безкоштовна: телефоном, у Zoom, Viber або Telegram. Це зручно, якщо ви живете в іншому місті чи за кордоном.',
+  },
+  {
+    q: 'Що взяти з собою на першу консультацію?',
+    a: 'Якщо є — попередні рентгенівські знімки чи КТ і перелік ліків, які ви приймаєте. Решту діагностики ми зробимо в клініці.',
+  },
+];
+---
+
+<BaseLayout
+  title="Контакти стоматології Royal Dental — Львів, вул. Героїв Крут, 11Б"
+  description="Royal Dental: Львів, вул. Героїв Крут, 11Б (Сихів). Телефони (096) 313 67 88, (063) 252 21 13. Запис на консультацію онлайн."
+>
+  <PageHero
+    eyebrow="Контакти"
+    title="Чекаємо вас"
+    accent="на Сихові"
+    lead="Зателефонуйте, напишіть або залиште заявку — адміністратор зв’яжеться з вами, підбере зручний час і відповість на запитання."
+    crumbs={[{ label: 'Контакти' }]}
+  >
+    <button class="btn btn--gold" type="button" data-book><Icon name="calendar" size={18} /> Записатися онлайн</button>
+    <a class="btn btn--ghost" href={site.maps.directions} target="_blank" rel="noopener"><Icon name="route" size={18} /> Прокласти маршрут</a>
+  </PageHero>
+
+  <section class="section section--white">
+    <div class="container contacts">
+      <ul class="ccards" role="list">
+        <li class="ccard">
+          <span class="ccard__icon"><Icon name="map-pin" size={22} /></span>
+          <h2>Адреса</h2>
+          <p><b>{site.address.full}</b><br /><span class="muted">Район {site.address.district}</span></p>
+          <a class="link-arrow" href={site.maps.directions} target="_blank" rel="noopener">Маршрут у Google Maps <Icon name="arrow-up-right" /></a>
+        </li>
+        <li class="ccard">
+          <span class="ccard__icon"><Icon name="phone" size={22} /></span>
+          <h2>Телефони</h2>
+          {site.phones.map((p) => <a class="ccard__big" href={p.href}>{p.display}</a>)}
+        </li>
+        <li class="ccard">
+          <span class="ccard__icon"><Icon name="mail" size={22} /></span>
+          <h2>Пошта та соцмережі</h2>
+          <a href={`mailto:${site.email}`} class="ccard__mail">{site.email}</a>
+          <div class="ccard__socials">
+            <a href={site.socials.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>
+            <a href={site.socials.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" /></a>
+            <a href={site.socials.youtube} target="_blank" rel="noopener" aria-label="YouTube"><Icon name="youtube" /></a>
+          </div>
+        </li>
+        <li class="ccard">
+          <span class="ccard__icon"><Icon name="clock" size={22} /></span>
+          <h2>Графік</h2>
+          {
+            site.hours.length > 0 ? (
+              site.hours.map((h) => (
+                <p>
+                  <b>{h.days}</b> {h.time}
+                </p>
+              ))
+            ) : (
+              <p>Графік роботи уточнюйте за телефоном — адміністратор підбере зручний для вас час.</p>
+            )
+          }
+        </li>
+      </ul>
+      <MapEmbed class="contacts__map" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="section-head section-head--center">
+        <p class="eyebrow">Перший візит</p>
+        <h2>Корисно <em class="accent">знати</em></h2>
+      </div>
+      <Faq items={faq} />
+      <p class="center muted small mt-4">{site.license}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contacts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+  .ccards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  .ccard {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding: 1.6rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--ivory);
+  }
+  .ccard__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--navy);
+    color: var(--gold-300);
+    margin-bottom: 0.4rem;
+  }
+  .ccard h2 {
+    font-size: 1.5rem;
+  }
+  .ccard p {
+    font-size: var(--fs-sm);
+  }
+  .ccard__big {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .ccard__big:hover,
+  .ccard__mail:hover {
+    color: var(--gold-600);
+  }
+  .ccard__mail {
+    color: var(--ink);
+    font-weight: 600;
+    word-break: break-all;
+  }
+  .ccard__socials {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+  .ccard__socials a {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    background: var(--paper);
+  }
+  .ccard__socials a:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  .contacts :global(.contacts__map) {
+    min-height: 460px;
+  }
+  @media (max-width: 1000px) {
+    .contacts {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .ccards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

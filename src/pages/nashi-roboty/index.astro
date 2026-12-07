@@ -1,0 +1,102 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import CaseCard from '@/components/CaseCard.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import { getCases } from '@/lib/content';
+
+const cases = await getCases();
+const tagCount = new Map<string, number>();
+cases.forEach((c) => c.data.tags.forEach((t) => tagCount.set(t, (tagCount.get(t) ?? 0) + 1)));
+const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout
+  title="Наші роботи — історії пацієнтів до і після | Royal Dental"
+  description="Реальні клінічні випадки Royal Dental: вініри, повна реабілітація, імплантація. Фото до і після, етапи лікування та терміни."
+>
+  <PageHero
+    eyebrow="Наші роботи"
+    title="Історії пацієнтів,"
+    accent="якими ми пишаємося"
+    lead="Кожна робота — це окремий план, цифровий дизайн і злагоджена робота лікарів та техніків. Відкрийте історію, щоб побачити етапи лікування та фото до і після."
+    crumbs={[{ label: 'Наші роботи' }]}
+  >
+    <a class="btn btn--ghost" href="/galereya/"><Icon name="grid" size={18} /> Галерея «до / після»</a>
+  </PageHero>
+
+  <section class="section section--white">
+    <div class="container" data-filter>
+      <div class="filter" role="group" aria-label="Фільтр робіт">
+        <button type="button" class="filter__btn" aria-pressed="true" data-filter-tag="">Усі <span>{cases.length}</span></button>
+        {
+          tags.map(([t, n]) => (
+            <button type="button" class="filter__btn" aria-pressed="false" data-filter-tag={t}>
+              {t} <span>{n}</span>
+            </button>
+          ))
+        }
+      </div>
+      <div class="grid grid-3" data-filter-list>
+        {cases.map((c) => <CaseCard item={c} />)}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="Хочете таку ж" accent="посмішку?" text="Надішліть фото — лікар безкоштовно оцінить вашу ситуацію, запропонує варіанти та зорієнтує за вартістю й термінами." />
+</BaseLayout>
+
+<style>
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .filter__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink);
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .filter__btn span {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .filter__btn:hover {
+    border-color: var(--ink);
+  }
+  .filter__btn[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .filter__btn[aria-pressed='true'] span {
+    color: var(--gold-300);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filter]').forEach((root) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-filter-tag]')];
+    const items = [...root.querySelectorAll<HTMLElement>('[data-tags]')];
+    btns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const tag = b.dataset.filterTag!;
+        btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        items.forEach((el) => {
+          el.hidden = !!tag && !el.dataset.tags!.split('|').includes(tag);
+          el.classList.add('is-visible');
+        });
+      }),
+    );
+  });
+</script>

@@ -1,0 +1,103 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/Icon.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { reviews } from '@/data/reviews';
+import { site } from '@/data/site';
+
+---
+
+<BaseLayout
+  title="Відгуки пацієнтів про стоматологію Royal Dental у Львові"
+  description="Що пацієнти кажуть про Royal Dental: вініри, естетична стоматологія, лікування. Відгуки пацієнтів з України, Німеччини та Великої Британії."
+>
+  <PageHero
+    eyebrow="Відгуки"
+    title="Пацієнти про"
+    accent="Royal Dental"
+    lead="Ми вдячні кожному, хто ділиться враженнями. Більше відгуків — і можливість залишити власний — на нашій сторінці в Google Maps."
+    crumbs={[{ label: 'Про клініку', href: '/pro-kliniku/' }, { label: 'Відгуки' }]}
+  >
+    <a class="btn btn--gold" href={site.maps.place} target="_blank" rel="noopener"><Icon name="star" size={18} /> Залишити відгук у Google</a>
+    <a class="btn btn--ghost" href="/nashi-roboty/">Історії пацієнтів</a>
+  </PageHero>
+
+  <section class="section section--white">
+    <div class="container">
+      <ul class="reviews" role="list">
+        {
+          reviews.map((r) => (
+            <li class="review" lang={r.lang ?? 'uk'} data-reveal>
+              <div class="review__top">
+                <span class="review__stars" aria-label="Оцінка 5 з 5">
+                  {[1, 2, 3, 4, 5].map(() => <Icon name="star" size={15} />)}
+                </span>
+                {r.tag && <span class="chip chip--line">{r.tag}</span>}
+              </div>
+              <blockquote>
+                <p>{r.text}</p>
+              </blockquote>
+              <p class="review__author">
+                <span aria-hidden="true">{r.name.charAt(0)}</span>
+                {r.name}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .reviews {
+    columns: 3 320px;
+    column-gap: 1.25rem;
+  }
+  .review {
+    break-inside: avoid;
+    display: grid;
+    gap: 1.1rem;
+    margin-bottom: 1.25rem;
+    padding: 1.75rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--ivory);
+  }
+  .review__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .review__stars {
+    display: inline-flex;
+    gap: 2px;
+    color: var(--gold);
+  }
+  .review blockquote {
+    font-size: var(--fs-sm);
+    line-height: 1.75;
+  }
+  .review__author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .review__author span {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--gold-300);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+  }
+</style>

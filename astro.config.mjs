@@ -12,7 +12,7 @@ export default defineConfig({
   image: { responsiveStyles: false },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404'),
+      filter: (page) => !page.includes('/404') && !page.includes('/kursy/tsyfrovi-protokoly'),
       i18n: undefined,
     }),
   ],

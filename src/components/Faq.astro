@@ -1,0 +1,108 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  items: { q: string; a: string }[];
+  /** emit FAQPage structured data */
+  schema?: boolean;
+  name?: string;
+}
+const { items, schema = true, name = 'faq' } = Astro.props;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({
+    '@type': 'Question',
+    name: i.q,
+    acceptedAnswer: { '@type': 'Answer', text: i.a },
+  })),
+};
+---
+
+<div class="faq">
+  {
+    items.map((item, i) => (
+      <details class="faq__item" name={name} open={i === 0}>
+        <summary class="faq__q">
+          <span>{item.q}</span>
+          <span class="faq__icon" aria-hidden="true">
+            <Icon name="plus" size={18} />
+          </span>
+        </summary>
+        <div class="faq__a">
+          <p>{item.a}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>
+{schema && items.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+
+<style>
+  .faq {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .faq__item {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .faq__item[open] {
+    border-color: var(--gold-300);
+    box-shadow: var(--shadow-sm);
+  }
+  .faq__q {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    font-weight: 700;
+    font-size: var(--fs-lg);
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__q::-webkit-details-marker {
+    display: none;
+  }
+  .faq__q:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  .faq__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--gold-100);
+    color: var(--gold-600);
+    transition: transform 0.35s var(--ease), background 0.3s, color 0.3s;
+  }
+  .faq__item[open] .faq__icon {
+    transform: rotate(45deg);
+    background: var(--gold);
+    color: #fff;
+  }
+  .faq__a {
+    padding: 0 1.5rem 1.4rem;
+    color: var(--muted);
+    max-width: 75ch;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .faq__item[open] .faq__a {
+      animation: faq-in 0.4s var(--ease);
+    }
+  }
+  @keyframes faq-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+</style>

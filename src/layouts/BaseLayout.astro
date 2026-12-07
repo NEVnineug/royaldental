@@ -22,10 +22,12 @@ interface Props {
   type?: 'website' | 'article';
   schema?: object | object[];
   noindex?: boolean;
+  /** override the canonical path (for pages that duplicate another URL) */
+  canonical?: string;
 }
 
-const { title, description, image, type = 'website', schema, noindex = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname, site.url).href;
+const { title, description, image, type = 'website', schema, noindex = false, canonical: canonicalPath } = Astro.props;
+const canonical = new URL(canonicalPath ?? Astro.url.pathname, site.url).href;
 const og = await getImage({ src: image ?? defaultOg, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 const ogUrl = new URL(og.src, site.url).href;
 
@@ -37,7 +39,7 @@ const clinicSchema = {
   alternateName: 'Royal Dental Digital Clinic',
   description: 'Цифрова стоматологічна клініка у Львові: вініри, імплантація, ортодонтія, лікування зубів під мікроскопом. Власна зуботехнічна лабораторія.',
   url: site.url + '/',
-  logo: `${site.url}/favicon.svg`,
+  logo: `${site.url}/icon-512.png`,
   image: ogUrl,
   telephone: site.phones.map((p) => p.intl),
   email: site.email,

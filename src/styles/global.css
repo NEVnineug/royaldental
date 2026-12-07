@@ -64,7 +64,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-h) + 16px);
+  scroll-padding-top: calc(var(--header-h) + 72px);
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -95,6 +95,9 @@ video,
 svg {
   display: block;
   max-width: 100%;
+}
+[hidden] {
+  display: none !important;
 }
 img {
   height: auto;
@@ -175,7 +178,7 @@ em.accent,
   font-weight: 500;
   color: var(--gold-600);
 }
-.on-dark .accent {
+:is(.on-dark, .section--dark) .accent {
   color: var(--gold-300);
 }
 p {
@@ -203,7 +206,7 @@ p {
   height: 1px;
   background: currentColor;
 }
-.on-dark .eyebrow {
+:is(.on-dark, .section--dark) .eyebrow {
   color: var(--gold-300);
 }
 .muted {
@@ -253,7 +256,7 @@ p {
 }
 .section--dark h2,
 .section--dark h3,
-.on-dark h1,
+:is(.on-dark, .section--dark) h1,
 .on-dark h2,
 .on-dark h3 {
   color: #fff;
@@ -354,13 +357,13 @@ p {
   --btn-fg: #fff;
   --btn-bd: var(--ink);
 }
-.on-dark .btn--ghost,
+:is(.on-dark, .section--dark) .btn--ghost,
 .btn--ghost-light {
   --btn-bg: transparent;
   --btn-fg: #fff;
   --btn-bd: rgba(255, 255, 255, 0.3);
 }
-.on-dark .btn--ghost:hover,
+:is(.on-dark, .section--dark) .btn--ghost:hover,
 .btn--ghost-light:hover {
   --btn-bg: #fff;
   --btn-fg: var(--ink);
@@ -397,7 +400,7 @@ p {
   width: 16px;
   height: 16px;
 }
-.on-dark .link-arrow {
+:is(.on-dark, .section--dark) .link-arrow {
   color: #fff;
 }
 

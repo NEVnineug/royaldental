@@ -1,0 +1,112 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { site } from '@/data/site';
+import portrait from '@/assets/people/vasylyna.jpg';
+
+interface Props {
+  title?: string;
+  accent?: string;
+  text?: string;
+  service?: string;
+}
+const {
+  title = 'Почніть з безкоштовної',
+  accent = 'онлайн-консультації',
+  text = 'Надішліть фото усмішки або розкажіть про свою ситуацію — лікар відповість, які варіанти лікування вам підходять і скільки це коштуватиме. Без зобов’язань.',
+  service = 'online',
+} = Astro.props;
+---
+
+<section class="section section--tight">
+  <div class="container">
+    <div class="cta on-dark" data-reveal>
+      <div class="cta__text">
+        <p class="eyebrow">Запис за 1 хвилину</p>
+        <h2>{title} <em class="accent">{accent}</em></h2>
+        <p>{text}</p>
+        <div class="cta__actions">
+          <button class="btn btn--gold" type="button" data-book data-service={service}>
+            <Icon name="calendar" size={18} /> Записатися
+          </button>
+          <a class="btn btn--ghost-light" href={site.phones[0].href}>
+            <Icon name="phone" size={18} /> {site.phones[0].display}
+          </a>
+        </div>
+        <ul class="cta__perks" role="list">
+          <li><Icon name="check" size={16} /> Відповідь протягом робочого дня</li>
+          <li><Icon name="check" size={16} /> Viber, Telegram або дзвінок</li>
+        </ul>
+      </div>
+      <div class="cta__media" aria-hidden="true">
+        <Image src={portrait} alt="" widths={[360, 560]} sizes="30vw" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.4fr 0.6fr;
+    gap: 2rem;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background:
+      radial-gradient(700px 400px at 100% 0%, rgba(180, 138, 82, 0.35), transparent 60%),
+      var(--navy);
+  }
+  .cta__text {
+    display: grid;
+    gap: 1.1rem;
+    align-content: center;
+    padding: clamp(2rem, 1.5rem + 3vw, 4.5rem);
+  }
+  .cta__text h2 {
+    max-width: 16ch;
+  }
+  .cta__text > p:not(.eyebrow) {
+    max-width: 52ch;
+  }
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .cta__perks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-size: var(--fs-sm);
+  }
+  .cta__perks li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .cta__perks :global(svg) {
+    color: var(--gold-300);
+  }
+  .cta__media {
+    position: relative;
+  }
+  .cta__media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    mask-image: linear-gradient(to right, transparent, #000 35%);
+  }
+  @media (max-width: 860px) {
+    .cta {
+      grid-template-columns: 1fr;
+    }
+    .cta__media {
+      display: none;
+    }
+  }
+</style>

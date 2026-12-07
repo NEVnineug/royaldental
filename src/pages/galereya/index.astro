@@ -1,0 +1,64 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import BeforeAfter from '@/components/BeforeAfter.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import { beforeAfter, portraitPairs } from '@/data/media';
+---
+
+<BaseLayout
+  title="Фото до і після — галерея робіт | Royal Dental Львів"
+  description="Галерея робіт стоматології Royal Dental: фото до і після встановлення вінірів, коронок, імплантації та естетичної реставрації."
+>
+  <PageHero
+    eyebrow="Галерея"
+    title="До"
+    accent="і після"
+    lead="Фото з фотопротоколів лікування в Royal Dental. Перетягніть повзунок на будь-якому фото, щоб порівняти результат."
+    crumbs={[{ label: 'Про клініку', href: '/pro-kliniku/' }, { label: 'До / після' }]}
+  >
+    <a class="btn btn--ghost" href="/nashi-roboty/"><Icon name="user" size={18} /> Історії пацієнтів</a>
+  </PageHero>
+
+  <section class="section section--white">
+    <div class="container">
+      <div class="ba-grid">
+        {beforeAfter.map((p, i) => <BeforeAfter before={p.before} after={p.after} alt={`Робота Royal Dental №${i + 1}`} sizes="(max-width: 760px) 100vw, 50vw" />)}
+      </div>
+    </div>
+  </section>
+
+  {
+    portraitPairs.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Портрети</p>
+            <h2>
+              Посмішка змінює <em class="accent">обличчя</em>
+            </h2>
+          </div>
+          <div class="ba-grid ba-grid--portrait">
+            {portraitPairs.map((p, i) => (
+              <BeforeAfter before={p.before} after={p.after} alt={`Портрет пацієнта №${i + 1}`} ratio="4 / 5" sizes="(max-width: 760px) 100vw, 25vw" />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .ba-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+    gap: 1.25rem;
+  }
+  .ba-grid--portrait {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  }
+</style>

@@ -1,0 +1,429 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import BeforeAfter from '@/components/BeforeAfter.astro';
+import CaseCard from '@/components/CaseCard.astro';
+import ServiceCard from '@/components/ServiceCard.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import { getCases, getServices, caseUrl, type Case } from '@/lib/content';
+import { zoomSrc } from '@/lib/images';
+import { site } from '@/data/site';
+
+export async function getStaticPaths() {
+  const cases = await getCases();
+  return cases.map((c) => ({ params: { id: c.id }, props: { item: c } }));
+}
+
+const { item } = Astro.props as { item: Case };
+const d = item.data;
+const { Content } = await render(item);
+const all = await getCases();
+const idx = all.findIndex((c) => c.id === item.id);
+const prev = all[(idx - 1 + all.length) % all.length];
+const next = all[(idx + 1) % all.length];
+const more = all.filter((c) => c.id !== item.id && c.data.tags.some((t) => d.tags.includes(t))).slice(0, 3);
+const services = (await getServices()).filter((s) => d.services.includes(s.id));
+const gallery = await Promise.all(d.gallery.map(async (g) => ({ src: g, zoom: await zoomSrc(g) })));
+const og = await getImage({ src: d.cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `${d.name}: ${d.title}`,
+  description: d.summary,
+  image: new URL(og.src, site.url).href,
+  publisher: { '@id': `${site.url}/#clinic` },
+};
+---
+
+<BaseLayout title={`${d.name}: ${d.title} | Наші роботи Royal Dental`} description={d.summary} image={d.cover} type="article" schema={schema}>
+  <section class="chero">
+    <div class="container chero__grid">
+      <div class="chero__text">
+        <Breadcrumbs items={[{ label: 'Наші роботи', href: '/nashi-roboty/' }, { label: d.name }]} />
+        <div class="flex-wrap">
+          {d.tags.map((t) => <span class="chip chip--line">{t}</span>)}
+        </div>
+        <p class="eyebrow">Історія пацієнта · {d.name}</p>
+        <h1>{d.title}</h1>
+        <p class="lead">{d.summary}</p>
+        {
+          d.facts.length > 0 && (
+            <dl class="cfacts">
+              {d.facts.map((f) => (
+                <div>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+        <div class="flex-wrap">
+          <button class="btn btn--gold" type="button" data-book data-service={d.services[0]}>Хочу так само</button>
+          {d.pairs.length > 0 && <a class="btn btn--ghost" href="#do-pislya">Дивитися «до / після»</a>}
+        </div>
+      </div>
+      <div class="chero__media">
+        <Image src={d.cover} alt={`${d.name} після лікування в Royal Dental`} widths={[400, 640, 900]} sizes="(max-width: 960px) 90vw, 40vw" loading="eager" fetchpriority="high" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container cbody">
+      <div class="prose cbody__text">
+        <h2>Історія</h2>
+        <Content />
+      </div>
+      <aside class="cbody__aside">
+        {
+          d.before.length > 0 && (
+            <div class="clist">
+              <h3>Початкова ситуація</h3>
+              <ul role="list">
+                {d.before.map((x) => (
+                  <li>
+                    <Icon name="info" size={16} />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+        {
+          d.done.length > 0 && (
+            <div class="clist clist--done">
+              <h3>Що зроблено</h3>
+              <ol role="list">
+                {d.done.map((x, i) => (
+                  <li>
+                    <span>{i + 1}</span>
+                    {x}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+
+  {
+    d.pairs.length > 0 && (
+      <section class="section section--dark" id="do-pislya">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Результат</p>
+            <h2>
+              До <em class="accent">і після</em>
+            </h2>
+            <p>Фото з фотопротоколу лікування. Перетягніть повзунок, щоб порівняти.</p>
+          </div>
+          <div class="pairs">
+            {d.pairs.map((p, i) => (
+              <BeforeAfter before={p.before} after={p.after} alt={`${d.name}, фото ${i + 1}`} sizes="(max-width: 960px) 100vw, 1240px" ratio="16 / 10" />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    gallery.length > 0 && (
+      <section class="section section--tight">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Фотосесія</p>
+            <h2>Нова посмішка {d.name}</h2>
+          </div>
+          <ul class="cgallery" role="list">
+            {gallery.map((g, i) => (
+              <li>
+                <a href={g.zoom} data-lightbox="case" data-caption={`${d.name} — фото ${i + 1}`}>
+                  <Image src={g.src} alt={`${d.name} — фото ${i + 1}`} widths={[360, 600, 900]} sizes="(max-width: 760px) 50vw, 25vw" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    services.length > 0 && (
+      <section class="section section--tight section--white">
+        <div class="container">
+          <p class="eyebrow">Послуги в цій історії</p>
+          <div class="grid grid-2 mt-3">
+            {services.map((s) => (
+              <ServiceCard service={s} variant="compact" />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <nav class="section section--tight cnav" aria-label="Інші історії">
+    <div class="container cnav__inner">
+      <a href={caseUrl(prev.id)} class="cnav__link">
+        <Icon name="arrow-left" />
+        <span><small>Попередня історія</small>{prev.data.name}</span>
+      </a>
+      <a href="/nashi-roboty/" class="cnav__all" aria-label="Усі роботи"><Icon name="grid" /></a>
+      <a href={caseUrl(next.id)} class="cnav__link cnav__link--next">
+        <span><small>Наступна історія</small>{next.data.name}</span>
+        <Icon name="arrow-right" />
+      </a>
+    </div>
+  </nav>
+
+  {
+    more.length > 0 && (
+      <section class="section section--sand">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Схожі роботи</p>
+            <h2>
+              Інші <em class="accent">історії</em>
+            </h2>
+          </div>
+          <div class="grid grid-3">
+            {more.map((c) => (
+              <CaseCard item={c} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand title="Хочете таку ж" accent="посмішку?" service={d.services[0] ?? 'online'} />
+</BaseLayout>
+
+<style>
+  .chero {
+    padding-block: clamp(2rem, 1rem + 3vw, 3.5rem) clamp(3rem, 2rem + 4vw, 5rem);
+    background:
+      radial-gradient(1000px 500px at 90% 0%, rgba(180, 138, 82, 0.14), transparent 60%),
+      var(--ivory);
+  }
+  .chero__grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+  .chero__text {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  .chero h1 {
+    font-size: clamp(2.3rem, 1.6rem + 3vw, 4.25rem);
+  }
+  .chero__media {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    box-shadow: var(--shadow-lg);
+    background: var(--sand);
+  }
+  .chero__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+  }
+  .cfacts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    width: 100%;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .cfacts div {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1rem 1.1rem;
+    background: var(--paper);
+  }
+  .cfacts dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cfacts dd {
+    font-weight: 800;
+    color: var(--ink);
+  }
+  @media (max-width: 960px) {
+    .chero__grid {
+      grid-template-columns: 1fr;
+    }
+    .chero__media {
+      max-width: 460px;
+    }
+  }
+  .cbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .cbody__aside {
+    display: grid;
+    gap: 1.25rem;
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+  .clist {
+    padding: 1.6rem;
+    border-radius: var(--radius);
+    background: var(--ivory);
+    border: 1px solid var(--line);
+  }
+  .clist h3 {
+    font-size: 1.45rem;
+    margin-bottom: 1rem;
+  }
+  .clist ul,
+  .clist ol {
+    display: grid;
+    gap: 0.6rem;
+    font-size: var(--fs-sm);
+  }
+  .clist li {
+    display: flex;
+    gap: 0.65rem;
+    align-items: flex-start;
+  }
+  .clist li :global(svg) {
+    flex: none;
+    margin-top: 4px;
+    color: var(--gold);
+  }
+  .clist--done {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .clist--done h3 {
+    color: #fff;
+  }
+  .clist--done li span {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(180, 138, 82, 0.25);
+    color: var(--gold-300);
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  @media (max-width: 1000px) {
+    .cbody {
+      grid-template-columns: 1fr;
+    }
+    .cbody__aside {
+      position: static;
+    }
+  }
+  .pairs {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .cgallery {
+    columns: 4 240px;
+    column-gap: 1rem;
+  }
+  .cgallery li {
+    break-inside: avoid;
+    margin-bottom: 1rem;
+  }
+  .cgallery a {
+    display: block;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .cgallery img {
+    width: 100%;
+    height: auto;
+    transition: transform 0.6s var(--ease);
+  }
+  .cgallery a:hover img {
+    transform: scale(1.04);
+  }
+  .cnav {
+    border-top: 1px solid var(--line);
+  }
+  .cnav__inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+  }
+  .cnav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    text-decoration: none;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 600;
+  }
+  .cnav__link span {
+    display: grid;
+  }
+  .cnav__link small {
+    font-family: var(--font-sans);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cnav__link--next {
+    justify-self: end;
+    text-align: right;
+  }
+  .cnav__link:hover {
+    color: var(--gold-600);
+  }
+  .cnav__all {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .cnav__all:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  @media (max-width: 560px) {
+    .cnav__link {
+      font-size: 1.2rem;
+    }
+    .cnav__link small {
+      font-size: 0.65rem;
+    }
+  }
+</style>

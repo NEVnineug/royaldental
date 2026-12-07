@@ -1,0 +1,95 @@
+---
+import Icon from './Icon.astro';
+import { site } from '@/data/site';
+import mapImg from '@/assets/clinic/hall.jpg';
+import { Image } from 'astro:assets';
+
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+
+<div class:list={['map', cls]} data-map={site.maps.embed}>
+  <Image src={mapImg} alt="" widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 50vw" class="map__bg" />
+  <div class="map__veil">
+    <span class="map__pin"><Icon name="map-pin" size={26} /></span>
+    <p class="map__addr">{site.address.full}</p>
+    <div class="map__actions">
+      <button type="button" class="btn btn--white btn--sm" data-map-load>Показати карту</button>
+      <a class="btn btn--ghost-light btn--sm" href={site.maps.directions} target="_blank" rel="noopener">
+        <Icon name="route" size={16} /> Прокласти маршрут
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .map {
+    position: relative;
+    min-height: 360px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--navy);
+  }
+  .map :global(.map__bg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.7);
+  }
+  .map__veil {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.9rem;
+    padding: 2rem;
+    text-align: center;
+    color: #fff;
+    background: rgba(13, 22, 38, 0.6);
+  }
+  .map__pin {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 10px rgba(180, 138, 82, 0.25);
+  }
+  .map__addr {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 600;
+  }
+  .map__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+  }
+  .map :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((m) => {
+    m.querySelector('[data-map-load]')?.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = m.dataset.map!;
+      f.title = 'Royal Dental на карті';
+      f.loading = 'lazy';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      m.append(f);
+    });
+  });
+</script>

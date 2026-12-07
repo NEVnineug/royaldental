@@ -1,0 +1,87 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import VideoLite from '@/components/VideoLite.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import { videos } from '@/data/media';
+import { site } from '@/data/site';
+
+const topics = [...new Set(videos.map((v) => v.topic))];
+---
+
+<BaseLayout
+  title="Відеогалерея — відео про лікування в Royal Dental"
+  description="Відео стоматологічної клініки Royal Dental: цифровий протокол, вініри, імплантація, протезування та життя клініки."
+>
+  <PageHero
+    eyebrow="Відеогалерея"
+    title="Подивіться, як"
+    accent="ми працюємо"
+    lead="Цифровий протокол, вініри, імплантація та закулісся клініки. Відео завантажується лише після натискання — сторінка відкривається швидко."
+    crumbs={[{ label: 'Про клініку', href: '/pro-kliniku/' }, { label: 'Відео' }]}
+  >
+    <a class="btn btn--ghost" href={site.socials.youtube} target="_blank" rel="noopener"><Icon name="youtube" size={18} /> Канал на YouTube</a>
+  </PageHero>
+
+  <section class="section section--white">
+    <div class="container" data-vfilter>
+      <div class="vtabs" role="group" aria-label="Теми відео">
+        <button type="button" aria-pressed="true" data-topic="">Усі</button>
+        {topics.map((t) => <button type="button" aria-pressed="false" data-topic={t}>{t}</button>)}
+      </div>
+      <div class="vgrid">
+        {
+          videos.map((v) => (
+            <div data-video-topic={v.topic}>
+              <VideoLite id={v.id} title={`${v.topic} — Royal Dental`} label={v.topic} />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .vtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+  .vtabs button {
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .vtabs button[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .vgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 1.25rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-vfilter]').forEach((root) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-topic]')];
+    const items = [...root.querySelectorAll<HTMLElement>('[data-video-topic]')];
+    btns.forEach((b) =>
+      b.addEventListener('click', () => {
+        btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        items.forEach((el) => (el.hidden = !!b.dataset.topic && el.dataset.videoTopic !== b.dataset.topic));
+      }),
+    );
+  });
+</script>

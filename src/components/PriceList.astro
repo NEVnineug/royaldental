@@ -1,0 +1,123 @@
+---
+import Icon from './Icon.astro';
+import type { PriceItem } from '@/data/prices';
+
+interface Props {
+  items: PriceItem[];
+  /** show "детальніше" links to service pages */
+  links?: boolean;
+  compact?: boolean;
+}
+const { items, links = true, compact = false } = Astro.props;
+---
+
+<ul class:list={['plist', { 'plist--compact': compact }]} role="list">
+  {
+    items.map((p) => (
+      <li class="plist__row" data-price-row data-search={`${p.name} ${p.details ?? ''}`.toLowerCase()}>
+        <div class="plist__name">
+          <span class="plist__title">
+            {p.name}
+            {p.popular && <span class="chip plist__pop">Популярне</span>}
+          </span>
+          {p.details && <span class="plist__details">{p.details}</span>}
+          {links && p.href && (
+            <a class="plist__link" href={p.href}>
+              Про процедуру <Icon name="arrow-right" size={14} />
+            </a>
+          )}
+        </div>
+        <span class="plist__dots" aria-hidden="true" />
+        <span class="plist__price">
+          {p.from && <small>від</small>}
+          {p.price}
+        </span>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .plist__row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .plist__row:last-child {
+    border-bottom: 0;
+  }
+  .plist__name {
+    display: grid;
+    gap: 0.2rem;
+    max-width: 52ch;
+  }
+  .plist__title {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .plist__pop {
+    margin-left: 0.5rem;
+    vertical-align: 2px;
+    font-size: 0.68rem;
+    padding: 0.15rem 0.5rem;
+  }
+  .plist__details {
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+  .plist__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--gold-600);
+    text-decoration: none;
+  }
+  .plist__link:hover {
+    text-decoration: underline;
+  }
+  .plist__dots {
+    border-bottom: 1px dotted var(--sand-2);
+    min-width: 1rem;
+    transform: translateY(-4px);
+  }
+  .plist__price {
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .plist__price small {
+    font-weight: 600;
+    color: var(--muted);
+    margin-right: 0.25rem;
+  }
+  .plist--compact .plist__row {
+    padding: 0.8rem 0;
+  }
+  :global(.on-dark, .section--dark) .plist__row {
+    border-color: var(--line-dark);
+  }
+  :global(.on-dark, .section--dark) .plist__title,
+  :global(.on-dark, .section--dark) .plist__price {
+    color: #fff;
+  }
+  :global(.on-dark, .section--dark) .plist__details {
+    color: rgba(255, 255, 255, 0.6);
+  }
+  :global(.on-dark, .section--dark) .plist__dots {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  @media (max-width: 560px) {
+    .plist__row {
+      grid-template-columns: 1fr auto;
+    }
+    .plist__dots {
+      display: none;
+    }
+  }
+</style>
