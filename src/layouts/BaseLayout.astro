@@ -13,6 +13,7 @@ import BookingModal from '@/components/BookingModal.astro';
 import MobileBar from '@/components/MobileBar.astro';
 import Lightbox from '@/components/Lightbox.astro';
 import { site } from '@/data/site';
+import { pagePath, isPreview } from '@/lib/paths';
 import defaultOg from '@/assets/clinic/reception-logo.jpg';
 
 interface Props {
@@ -27,7 +28,7 @@ interface Props {
 }
 
 const { title, description, image, type = 'website', schema, noindex = false, canonical: canonicalPath } = Astro.props;
-const canonical = new URL(canonicalPath ?? Astro.url.pathname, site.url).href;
+const canonical = new URL(canonicalPath ?? pagePath(Astro.url), site.url).href;
 const og = await getImage({ src: image ?? defaultOg, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 const ogUrl = new URL(og.src, site.url).href;
 
@@ -67,7 +68,7 @@ const schemas = [clinicSchema, ...(schema ? (Array.isArray(schema) ? schema : [s
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {(noindex || isPreview) && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content="#f7f4ee" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

@@ -1,0 +1,46 @@
+# Builds the Astro site and publishes it to GitHub Pages.
+# Settings → Pages → Build and deployment → Source must be set to "GitHub Actions".
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, claude/hopeful-darwin-y5oqfx]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The project site lives at https://<user>.github.io/<repo>/ — build with that sub-path.
+      # With a custom domain, set SITE_BASE to "/" (or remove this line).
+      - run: npx astro build
+        env:
+          SITE_BASE: /${{ github.event.repository.name }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

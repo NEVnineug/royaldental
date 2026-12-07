@@ -3,9 +3,10 @@ import Icon from './Icon.astro';
 import Logo from './Logo.astro';
 import { site, mainNav } from '@/data/site';
 import { getServiceGroups } from '@/lib/content';
+import { pagePath } from '@/lib/paths';
 
 const groups = await getServiceGroups();
-const path = Astro.url.pathname;
+const path = pagePath(Astro.url);
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const servicePaths = groups.flatMap((g) => g.items.map((s) => s.data.path));
 const inServices = path === '/poslugy/' || servicePaths.some((p) => path.startsWith(p));

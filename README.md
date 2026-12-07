@@ -43,6 +43,16 @@ npm run check    # перевірка типів
 * Стаття блогу відкривається за адресою `/<назва-файлу>/` (як на старому сайті).
 * Історія пацієнта — за адресою `/our_works/<назва-файлу>/`.
 
+## Перегляд на GitHub Pages
+
+Кожен push автоматично збирає сайт і публікує його на GitHub Pages (`.github/workflows/deploy-pages.yml`):
+**https://nevnineug.github.io/royaldental/**
+
+Одноразове налаштування: *Settings → Pages → Build and deployment → Source: **GitHub Actions***.
+
+Попередній перегляд закритий від індексації (`noindex`), а canonical веде на www.royaldental.com.ua, тож дублів у пошуку не буде.
+Посилання в коді пишуться від кореня (`/price/`); під час збірки з `SITE_BASE=/royaldental` вони автоматично отримують префікс.
+
 ## Заявки з сайту
 
 Форма запису надсилає заявку на адресу з `formEndpoint` у `src/data/site.ts` (POST, JSON).
