@@ -1,0 +1,158 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog class="lb" aria-label="Перегляд зображення" data-lb>
+  <figure class="lb__figure">
+    <img alt="" data-lb-img />
+    <figcaption class="lb__caption" data-lb-caption></figcaption>
+  </figure>
+  <button class="lb__btn lb__close" type="button" aria-label="Закрити" data-lb-close><Icon name="close" /></button>
+  <button class="lb__btn lb__prev" type="button" aria-label="Попереднє" data-lb-prev><Icon name="arrow-left" /></button>
+  <button class="lb__btn lb__next" type="button" aria-label="Наступне" data-lb-next><Icon name="arrow-right" /></button>
+  <span class="lb__count" data-lb-count></span>
+</dialog>
+
+<style>
+  .lb {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(9, 14, 24, 0.96);
+    color: #fff;
+  }
+  .lb::backdrop {
+    background: transparent;
+  }
+  .lb[open] {
+    display: grid;
+    place-items: center;
+  }
+  .lb__figure {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: center;
+    padding: 4.5rem 1rem 3.5rem;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .lb__figure img {
+    max-width: min(1400px, 92vw);
+    max-height: calc(100dvh - 9rem);
+    width: auto;
+    height: auto;
+    border-radius: 12px;
+    object-fit: contain;
+    user-select: none;
+  }
+  .lb__caption {
+    font-size: var(--fs-sm);
+    color: rgba(255, 255, 255, 0.7);
+    text-align: center;
+  }
+  .lb__btn {
+    position: fixed;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s;
+  }
+  .lb__btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .lb__close {
+    top: 1rem;
+    right: 1rem;
+  }
+  .lb__prev {
+    left: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .lb__next {
+    right: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .lb__count {
+    position: fixed;
+    top: 1.6rem;
+    left: 1.5rem;
+    font-size: var(--fs-sm);
+    color: rgba(255, 255, 255, 0.7);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 760px) {
+    .lb__prev,
+    .lb__next {
+      top: auto;
+      bottom: 1rem;
+      translate: none;
+    }
+  }
+</style>
+
+<script>
+  const lb = document.querySelector<HTMLDialogElement>('[data-lb]')!;
+  const img = lb.querySelector<HTMLImageElement>('[data-lb-img]')!;
+  const cap = lb.querySelector<HTMLElement>('[data-lb-caption]')!;
+  const count = lb.querySelector<HTMLElement>('[data-lb-count]')!;
+  let items: HTMLAnchorElement[] = [];
+  let i = 0;
+
+  const render = () => {
+    const a = items[i];
+    img.src = a.href;
+    img.alt = a.querySelector('img')?.alt ?? '';
+    cap.textContent = a.dataset.caption ?? '';
+    count.textContent = items.length > 1 ? `${i + 1} / ${items.length}` : '';
+    const multi = items.length > 1;
+    lb.querySelector<HTMLElement>('[data-lb-prev]')!.hidden = !multi;
+    lb.querySelector<HTMLElement>('[data-lb-next]')!.hidden = !multi;
+    // preload neighbours
+    [items[i + 1], items[i - 1]].forEach((n) => n && (new Image().src = n.href));
+  };
+  const go = (d: number) => {
+    i = (i + d + items.length) % items.length;
+    render();
+  };
+
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lightbox]');
+    if (!a) return;
+    e.preventDefault();
+    items = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${a.dataset.lightbox}"]`)];
+    i = items.indexOf(a);
+    render();
+    lb.showModal();
+    document.documentElement.style.overflow = 'hidden';
+  });
+  lb.addEventListener('close', () => (document.documentElement.style.overflow = ''));
+  lb.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('[data-lb-close]') || t === lb || t.classList.contains('lb__figure')) lb.close();
+    if (t.closest('[data-lb-prev]')) go(-1);
+    if (t.closest('[data-lb-next]')) go(1);
+  });
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') go(-1);
+    if (e.key === 'ArrowRight') go(1);
+  });
+  let x0: number | null = null;
+  lb.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+  lb.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50 && items.length > 1) go(dx < 0 ? 1 : -1);
+    x0 = null;
+  });
+</script>

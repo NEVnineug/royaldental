@@ -1,0 +1,128 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { caseUrl, type Case } from '@/lib/content';
+
+interface Props {
+  item: Case;
+  size?: 'default' | 'large';
+}
+const { item, size = 'default' } = Astro.props;
+const d = item.data;
+const highlight = d.facts[0];
+---
+
+<a href={caseUrl(item.id)} class:list={['ccard', `ccard--${size}`]} data-reveal data-tags={d.tags.join('|')}>
+  <div class="ccard__media">
+    <Image
+      src={d.cover}
+      alt={`${d.name} — ${d.title}`}
+      widths={[360, 540, 800]}
+      sizes="(max-width: 760px) 100vw, 33vw"
+      class="ccard__img"
+    />
+    <div class="ccard__overlay on-dark">
+      {highlight && (
+        <span class="ccard__fact">
+          <b>{highlight.value}</b>
+          <small>{highlight.label}</small>
+        </span>
+      )}
+    </div>
+  </div>
+  <div class="ccard__body">
+    <div class="ccard__tags">
+      {d.tags.slice(0, 2).map((t) => <span class="chip chip--line">{t}</span>)}
+    </div>
+    <p class="ccard__name">{d.name}</p>
+    <h3 class="ccard__title">{d.title}</h3>
+    <span class="link-arrow">Дивитися історію <Icon name="arrow-right" /></span>
+  </div>
+</a>
+
+<style>
+  .ccard {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  }
+  .ccard:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+  .ccard__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--sand);
+  }
+  .ccard__media :global(.ccard__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    transition: transform 0.9s var(--ease);
+  }
+  .ccard:hover :global(.ccard__img) {
+    transform: scale(1.04);
+  }
+  .ccard__overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 2.5rem 1.25rem 1.1rem;
+    background: linear-gradient(to top, rgba(13, 22, 38, 0.75), transparent);
+  }
+  .ccard__fact {
+    display: grid;
+    line-height: 1.15;
+  }
+  .ccard__fact b {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .ccard__fact small {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .ccard__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.4rem 1.4rem 1.6rem;
+    flex: 1;
+  }
+  .ccard__tags {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+  .ccard__name {
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-600);
+    margin-top: 0.25rem;
+  }
+  .ccard__title {
+    font-size: 1.55rem;
+    flex: 1;
+  }
+  .ccard .link-arrow {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+  }
+  .ccard--large .ccard__media {
+    aspect-ratio: 4 / 4.4;
+  }
+</style>

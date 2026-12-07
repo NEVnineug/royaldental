@@ -1,0 +1,78 @@
+---
+import Icon from './Icon.astro';
+import { site } from '@/data/site';
+---
+
+<nav class="mbar" aria-label="Швидкі дії" data-mbar>
+  <a class="mbar__btn" href={site.phones[0].href}>
+    <Icon name="phone" size={20} />
+    <span>Подзвонити</span>
+  </a>
+  <a class="mbar__btn" href={site.maps.directions} target="_blank" rel="noopener">
+    <Icon name="route" size={20} />
+    <span>Маршрут</span>
+  </a>
+  <button class="mbar__btn mbar__btn--main" type="button" data-book>
+    <Icon name="calendar" size={20} />
+    <span>Записатися</span>
+  </button>
+</nav>
+
+<style>
+  .mbar {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .mbar {
+      position: fixed;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: calc(0.75rem + env(safe-area-inset-bottom));
+      z-index: 40;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.5fr;
+      gap: 0.35rem;
+      padding: 0.35rem;
+      border-radius: 20px;
+      background: rgba(22, 34, 58, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(140%);
+      transition: transform 0.45s var(--ease);
+    }
+    .mbar.is-visible {
+      transform: none;
+    }
+    .mbar__btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      min-height: 54px;
+      border: 0;
+      border-radius: 15px;
+      background: transparent;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .mbar__btn--main {
+      flex-direction: row;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      background: var(--gold);
+    }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-mbar]');
+  if (bar) {
+    const update = () => bar.classList.toggle('is-visible', window.scrollY > 320);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+</script>

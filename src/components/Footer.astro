@@ -1,0 +1,220 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { site } from '@/data/site';
+import { getServiceGroups } from '@/lib/content';
+
+const groups = await getServiceGroups();
+const year = new Date().getFullYear();
+---
+
+<footer class="footer on-dark">
+  <div class="container">
+    <div class="footer__cta">
+      <div>
+        <p class="eyebrow">Перший крок</p>
+        <p class="footer__cta-title">Запишіться на консультацію — <em class="accent">план і кошторис</em> ви отримаєте вже на першому візиті</p>
+      </div>
+      <div class="flex-wrap">
+        <button class="btn btn--gold" type="button" data-book><Icon name="calendar" /> Записатися</button>
+        <a class="btn btn--ghost" href={site.phones[0].href}><Icon name="phone" /> {site.phones[0].display}</a>
+      </div>
+    </div>
+
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <Logo variant="light" />
+        <p class="small">
+          Цифрова стоматологічна клініка у Львові. Повний цифровий протокол і власна зуботехнічна лабораторія під одним дахом.
+        </p>
+        <div class="flex-wrap">
+          <a class="soc" href={site.socials.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" size={20} /></a>
+          <a class="soc" href={site.socials.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" size={20} /></a>
+          <a class="soc" href={site.socials.youtube} target="_blank" rel="noopener" aria-label="YouTube"><Icon name="youtube" size={20} /></a>
+        </div>
+      </div>
+
+      {
+        groups.map((g) => (
+          <div class="footer__col">
+            <a class="footer__title" href={g.href}>
+              {g.short}
+            </a>
+            <ul role="list">
+              {g.items
+                .filter((s) => s.data.path !== g.href)
+                .map((s) => (
+                  <li>
+                    <a href={s.data.path}>{s.data.menuTitle}</a>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))
+      }
+
+      <div class="footer__col">
+        <span class="footer__title">Клініка</span>
+        <ul role="list">
+          <li><a href="/pro-kliniku/">Про клініку</a></li>
+          <li><a href="/price/">Ціни</a></li>
+          <li><a href="/nashi-roboty/">Наші роботи</a></li>
+          <li><a href="/galereya/">До / після</a></li>
+          <li><a href="/vidguky/">Відгуки</a></li>
+          <li><a href="/videogalereya/">Відео</a></li>
+          <li><a href="/blog/">Блог</a></li>
+          <li><a href="/kursy/">Курси для лікарів</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col footer__contacts">
+        <span class="footer__title">Контакти</span>
+        <ul role="list">
+          {
+            site.phones.map((p) => (
+              <li>
+                <a href={p.href} class="footer__phone">
+                  {p.display}
+                </a>
+              </li>
+            ))
+          }
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li>
+            <a href={site.maps.directions} target="_blank" rel="noopener">{site.address.full}</a>
+          </li>
+          {site.hours.map((h) => <li>{h.days}: {h.time}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <span>© 2015–{year} Royal Dental. {site.license}</span>
+      <a href="/polityka-konfidentsijnosti/">Політика конфіденційності</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem) 2rem;
+    font-size: var(--fs-sm);
+    position: relative;
+    overflow: hidden;
+  }
+  .footer::before {
+    content: '';
+    position: absolute;
+    inset: -40% -10% auto auto;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(closest-side, rgba(180, 138, 82, 0.18), transparent);
+    pointer-events: none;
+  }
+  .footer__cta {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.4fr auto;
+    gap: 2rem;
+    align-items: end;
+    padding-bottom: clamp(2.5rem, 2rem + 2vw, 4rem);
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .footer__cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 3rem);
+    line-height: 1.08;
+    color: #fff;
+    font-weight: 600;
+    margin-top: 0.75rem;
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .footer__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.6fr repeat(4, 1fr) 1fr 1.3fr;
+    gap: 2rem;
+    padding-block: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+  .footer__brand {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    max-width: 320px;
+  }
+  .footer__title {
+    display: block;
+    color: #fff;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .footer__col ul {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0;
+  }
+  .footer a {
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer a:hover {
+    color: var(--gold-300);
+  }
+  .footer__phone {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #fff;
+  }
+  .soc {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--line-dark);
+    color: #fff;
+  }
+  .soc:hover {
+    border-color: var(--gold-300);
+  }
+  .footer__bottom {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-dark);
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.5);
+  }
+  @media (max-width: 1100px) {
+    .footer__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .footer__brand {
+      grid-column: 1 / -1;
+      max-width: 520px;
+    }
+  }
+  @media (max-width: 760px) {
+    .footer__cta {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    .footer__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .footer__contacts {
+      grid-column: 1 / -1;
+    }
+    .footer {
+      padding-bottom: calc(2rem + 72px);
+    }
+  }
+</style>

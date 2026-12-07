@@ -1,0 +1,196 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Service } from '@/lib/content';
+
+interface Props {
+  service: Service;
+  variant?: 'image' | 'compact';
+}
+const { service, variant = 'image' } = Astro.props;
+const d = service.data;
+---
+
+{
+  variant === 'image' ? (
+    <a href={d.path} class="scard" data-reveal>
+      <div class="scard__media">
+        <Image src={d.hero} alt="" widths={[400, 640, 900]} sizes="(max-width: 760px) 100vw, 33vw" class="scard__img" />
+      </div>
+      <div class="scard__body">
+        <span class="scard__icon">
+          <Icon name={d.icon} size={22} />
+        </span>
+        <h3 class="scard__title">{d.menuTitle}</h3>
+        <p class="scard__text">{d.summary}</p>
+        <div class="scard__foot">
+          {d.priceFrom ? <span class="scard__price">{d.priceFrom}</span> : <span />}
+          <span class="scard__arrow" aria-hidden="true">
+            <Icon name="arrow-up-right" size={20} />
+          </span>
+        </div>
+      </div>
+    </a>
+  ) : (
+    <a href={d.path} class="scard-c" data-reveal>
+      <span class="scard__icon">
+        <Icon name={d.icon} size={22} />
+      </span>
+      <span class="scard-c__body">
+        <span class="scard-c__title">{d.menuTitle}</span>
+        <span class="scard-c__text">{d.summary}</span>
+      </span>
+      {d.priceFrom && <span class="scard-c__price">{d.priceFrom}</span>}
+      <Icon name="arrow-right" size={18} class="scard-c__arrow" />
+    </a>
+  )
+}
+
+<style>
+  .scard {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), border-color 0.3s;
+  }
+  .scard:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: transparent;
+  }
+  .scard__media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--sand);
+  }
+  .scard__media :global(.scard__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease);
+  }
+  .scard:hover :global(.scard__img) {
+    transform: scale(1.05);
+  }
+  .scard__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 2rem 1.5rem 1.5rem;
+    flex: 1;
+  }
+  .scard__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--gold-100);
+    color: var(--gold-600);
+    flex: none;
+  }
+  .scard .scard__icon {
+    position: absolute;
+    top: -24px;
+    left: 1.5rem;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+  }
+  .scard__title {
+    font-size: 1.7rem;
+  }
+  .scard__text {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    flex: 1;
+  }
+  .scard__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .scard__price {
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .scard__arrow {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.4s var(--ease);
+  }
+  .scard:hover .scard__arrow {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #fff;
+    transform: rotate(45deg);
+  }
+
+  .scard-c {
+    display: grid;
+    grid-template-columns: 48px 1fr auto 18px;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s var(--ease);
+  }
+  .scard-c:hover {
+    border-color: var(--gold-300);
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+  .scard-c__body {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+  .scard-c__title {
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .scard-c__text {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .scard-c__price {
+    font-size: 0.85rem;
+    font-weight: 800;
+    white-space: nowrap;
+    color: var(--gold-600);
+  }
+  .scard-c :global(.scard-c__arrow) {
+    color: var(--muted-2);
+    transition: transform 0.3s var(--ease), color 0.3s;
+  }
+  .scard-c:hover :global(.scard-c__arrow) {
+    transform: translateX(3px);
+    color: var(--gold-600);
+  }
+  @media (max-width: 520px) {
+    .scard-c {
+      grid-template-columns: 44px 1fr 18px;
+    }
+    .scard-c__price {
+      grid-column: 2;
+      grid-row: 2;
+    }
+  }
+</style>

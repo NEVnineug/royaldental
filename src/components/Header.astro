@@ -1,0 +1,753 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { site, mainNav } from '@/data/site';
+import { getServiceGroups } from '@/lib/content';
+
+const groups = await getServiceGroups();
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const servicePaths = groups.flatMap((g) => g.items.map((s) => s.data.path));
+const inServices = path === '/poslugy/' || servicePaths.some((p) => path.startsWith(p));
+const [phone1, phone2] = site.phones;
+---
+
+<a class="skip-link" href="#main">Перейти до змісту</a>
+
+<header class="header" data-header>
+  <div class="topbar hide-mobile">
+    <div class="container topbar__inner">
+      <a class="topbar__item" href={site.maps.directions} target="_blank" rel="noopener">
+        <Icon name="map-pin" size={16} />
+        {site.address.full}
+        <span class="muted">· {site.address.district}</span>
+      </a>
+      {
+        site.hours.length > 0 && (
+          <span class="topbar__item">
+            <Icon name="clock" size={16} />
+            {site.hours.map((h) => `${h.days} ${h.time}`).join(' · ')}
+          </span>
+        )
+      }
+      <span class="topbar__spacer"></span>
+      <button class="topbar__item topbar__promo" type="button" data-book data-service="online">
+        <span class="dot" aria-hidden="true"></span>
+        Онлайн-консультація лікаря — безкоштовно
+        <Icon name="arrow-right" size={14} />
+      </button>
+      <a class="topbar__item" href={site.socials.instagram} target="_blank" rel="noopener" aria-label="Instagram">
+        <Icon name="instagram" size={17} />
+      </a>
+      <a class="topbar__item" href={site.socials.facebook} target="_blank" rel="noopener" aria-label="Facebook">
+        <Icon name="facebook" size={17} />
+      </a>
+      <a class="topbar__item" href={site.socials.youtube} target="_blank" rel="noopener" aria-label="YouTube">
+        <Icon name="youtube" size={17} />
+      </a>
+    </div>
+  </div>
+
+  <div class="container header__inner">
+    <a href="/" class="header__logo" aria-label="Royal Dental — на головну">
+      <Logo />
+    </a>
+
+    <nav class="nav" aria-label="Головне меню">
+      <ul role="list" class="nav__list">
+        {
+          mainNav.map((item) =>
+            item.label === 'Послуги' ? (
+              <li class="nav__item nav__item--mega" data-dropdown>
+                <a
+                  href={item.href}
+                  class:list={['nav__link', { 'is-active': inServices }]}
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                >
+                  Послуги <Icon name="chevron-down" size={16} />
+                </a>
+                <div class="mega" role="region" aria-label="Послуги">
+                  <div class="container mega__inner">
+                    {groups.map((g) => (
+                      <div class="mega__col">
+                        <a class="mega__title" href={g.href}>
+                          {g.title}
+                        </a>
+                        <ul role="list">
+                          {g.items
+                            .filter((s) => s.data.path !== g.href)
+                            .map((s) => (
+                              <li>
+                                <a href={s.data.path} class="mega__link">
+                                  <Icon name={s.data.icon} size={20} />
+                                  <span>{s.data.menuTitle}</span>
+                                  {s.data.priceFrom && <small>{s.data.priceFrom}</small>}
+                                </a>
+                              </li>
+                            ))}
+                        </ul>
+                      </div>
+                    ))}
+                    <div class="mega__promo on-dark">
+                      <p class="eyebrow">Не знаєте, з чого почати?</p>
+                      <p class="mega__promo-title">Безкоштовна онлайн-консультація</p>
+                      <p class="small">Телефоном, у Zoom, Viber чи Telegram. Лікар підкаже, яке лікування вам потрібне.</p>
+                      <button class="btn btn--gold btn--sm" type="button" data-book data-service="online">
+                        Отримати консультацію
+                      </button>
+                      <a class="link-arrow" href="/poslugy/">
+                        Усі послуги <Icon name="arrow-right" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ) : item.children ? (
+              <li class="nav__item" data-dropdown>
+                <a
+                  href={item.href}
+                  class:list={['nav__link', { 'is-active': item.children.some((c) => isActive(c.href)) }]}
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                >
+                  {item.label} <Icon name="chevron-down" size={16} />
+                </a>
+                <div class="dropdown">
+                  <ul role="list">
+                    {item.children.map((c) => (
+                      <li>
+                        <a href={c.href} class="dropdown__link">
+                          {c.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ) : (
+              <li class="nav__item">
+                <a href={item.href} class:list={['nav__link', { 'is-active': isActive(item.href) }]}>
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <div class="phones hide-mobile">
+        <a href={phone1.href} class="phones__main">{phone1.display}</a>
+        <a href={phone2.href} class="phones__alt">{phone2.display}</a>
+      </div>
+      <button class="btn btn--gold btn--sm header__cta" type="button" data-book>
+        <Icon name="calendar" />
+        <span>Записатися</span>
+      </button>
+      <a href={phone1.href} class="icon-btn show-mobile" aria-label={`Зателефонувати ${phone1.display}`}>
+        <Icon name="phone" size={22} />
+      </a>
+      <button class="icon-btn burger" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="drawer" data-burger>
+        <Icon name="menu" size={24} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile drawer -->
+<div class="drawer" id="drawer" hidden data-drawer>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="Меню">
+    <div class="drawer__head">
+      <Logo />
+      <button class="icon-btn" type="button" aria-label="Закрити меню" data-drawer-close>
+        <Icon name="close" size={24} />
+      </button>
+    </div>
+    <nav class="drawer__nav" aria-label="Мобільне меню">
+      <details class="acc" open={inServices}>
+        <summary>Послуги <Icon name="chevron-down" size={20} /></summary>
+        <div class="acc__body">
+          {
+            groups.map((g) => (
+              <div class="acc__group">
+                <a href={g.href} class="acc__group-title">
+                  {g.title}
+                </a>
+                {g.items
+                  .filter((s) => s.data.path !== g.href)
+                  .map((s) => (
+                    <a href={s.data.path} class="acc__link">
+                      <Icon name={s.data.icon} size={18} />
+                      {s.data.menuTitle}
+                    </a>
+                  ))}
+              </div>
+            ))
+          }
+        </div>
+      </details>
+      <a href="/price/" class="drawer__link">Ціни</a>
+      <a href="/nashi-roboty/" class="drawer__link">Наші роботи</a>
+      <a href="/galereya/" class="drawer__link">До / після</a>
+      <a href="/pro-kliniku/" class="drawer__link">Про клініку</a>
+      <a href="/vidguky/" class="drawer__link">Відгуки</a>
+      <a href="/blog/" class="drawer__link">Блог</a>
+      <a href="/kontakty/" class="drawer__link">Контакти</a>
+    </nav>
+    <div class="drawer__foot">
+      <button class="btn btn--gold btn--block" type="button" data-book>
+        <Icon name="calendar" /> Записатися на консультацію
+      </button>
+      <div class="drawer__phones">
+        {
+          site.phones.map((p) => (
+            <a href={p.href}>
+              <Icon name="phone" size={18} />
+              {p.display}
+            </a>
+          ))
+        }
+      </div>
+      <p class="small muted">{site.address.full}</p>
+      <div class="flex-wrap">
+        <a class="icon-btn icon-btn--line" href={site.socials.instagram} target="_blank" rel="noopener" aria-label="Instagram"
+          ><Icon name="instagram" /></a
+        >
+        <a class="icon-btn icon-btn--line" href={site.socials.facebook} target="_blank" rel="noopener" aria-label="Facebook"
+          ><Icon name="facebook" /></a
+        >
+        <a class="icon-btn icon-btn--line" href={site.socials.youtube} target="_blank" rel="noopener" aria-label="YouTube"
+          ><Icon name="youtube" /></a
+        >
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: 200;
+    padding: 0.75rem 1rem;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 10px;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(247, 244, 238, 0.86);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.4s var(--ease);
+  }
+  .header.is-scrolled {
+    border-color: var(--line);
+    box-shadow: 0 6px 24px -18px rgba(13, 22, 38, 0.35);
+  }
+
+  .topbar {
+    border-bottom: 1px solid var(--line);
+    font-size: 0.8125rem;
+    color: var(--muted);
+    overflow: hidden;
+    max-height: 44px;
+    transition: max-height 0.35s var(--ease), opacity 0.25s;
+  }
+  .header.is-scrolled .topbar {
+    max-height: 0;
+    opacity: 0;
+    border-color: transparent;
+  }
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    min-height: 40px;
+  }
+  .topbar__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: inherit;
+    transition: color 0.2s;
+  }
+  a.topbar__item:hover,
+  button.topbar__item:hover {
+    color: var(--ink);
+  }
+  .topbar__spacer {
+    flex: 1;
+  }
+  .topbar__promo {
+    font-weight: 700;
+    color: var(--gold-600);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 3px rgba(44, 122, 87, 0.18);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    height: var(--header-h);
+  }
+  .header__logo {
+    text-decoration: none;
+    flex: none;
+  }
+
+  .nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+  }
+  .nav__list {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+  }
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--text);
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .nav__link :global(svg) {
+    transition: transform 0.25s var(--ease);
+    opacity: 0.6;
+  }
+  .nav__link:hover,
+  [data-dropdown].is-open > .nav__link {
+    background: rgba(13, 22, 38, 0.05);
+  }
+  [data-dropdown].is-open > .nav__link :global(svg) {
+    transform: rotate(180deg);
+  }
+  .nav__link.is-active {
+    color: var(--gold-600);
+  }
+  .nav__item {
+    position: relative;
+  }
+  .nav__item--mega {
+    position: static;
+  }
+
+  /* dropdowns */
+  .mega,
+  .dropdown {
+    position: absolute;
+    top: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.25s var(--ease), transform 0.3s var(--ease), visibility 0.25s;
+  }
+  [data-dropdown].is-open > .mega,
+  [data-dropdown].is-open > .dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .mega {
+    left: 0;
+    right: 0;
+    padding-top: 0.5rem;
+  }
+  .mega__inner {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr) 1.15fr;
+    gap: 1.75rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: 2rem;
+    max-width: var(--container);
+  }
+  .mega__title {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    margin-bottom: 0.75rem;
+    line-height: 1.15;
+  }
+  .mega__title:hover {
+    color: var(--gold-600);
+  }
+  .mega__col ul {
+    display: grid;
+    gap: 0.1rem;
+    margin: 0;
+  }
+  .mega__link {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    column-gap: 0.65rem;
+    align-items: center;
+    padding: 0.5rem 0.6rem;
+    margin-inline: -0.6rem;
+    border-radius: 12px;
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: background 0.2s;
+  }
+  .mega__link :global(svg) {
+    color: var(--gold);
+    grid-row: span 2;
+  }
+  .mega__link small {
+    grid-column: 2;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted-2);
+  }
+  .mega__link:hover {
+    background: var(--ivory);
+  }
+  .mega__promo {
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    justify-items: start;
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(180, 138, 82, 0.35), transparent 60%),
+      var(--navy);
+  }
+  .mega__promo-title {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    line-height: 1.1;
+    color: #fff;
+    font-weight: 600;
+  }
+  .dropdown {
+    left: 50%;
+    translate: -50% 0;
+    padding-top: 0.5rem;
+    min-width: 220px;
+  }
+  .dropdown ul {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow-lg);
+    padding: 0.5rem;
+    margin: 0;
+  }
+  .dropdown__link {
+    display: block;
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .dropdown__link:hover {
+    background: var(--ivory);
+    color: var(--gold-600);
+  }
+
+  .header__actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: none;
+  }
+  .phones {
+    display: grid;
+    text-align: right;
+    line-height: 1.25;
+  }
+  .phones__main {
+    font-weight: 800;
+    font-size: 1rem;
+    text-decoration: none;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .phones__alt {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .phones a:hover {
+    color: var(--gold-600);
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(13, 22, 38, 0.06);
+    color: var(--ink);
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .icon-btn:hover {
+    background: rgba(13, 22, 38, 0.1);
+  }
+  .icon-btn--line {
+    background: transparent;
+    border: 1px solid var(--line);
+  }
+  .burger {
+    display: none;
+  }
+
+  @media (max-width: 1180px) {
+    .phones {
+      display: none;
+    }
+  }
+  @media (max-width: 1060px) {
+    .nav {
+      display: none;
+    }
+    .burger {
+      display: inline-grid;
+    }
+    .header__actions {
+      margin-left: auto;
+      gap: 0.6rem;
+    }
+  }
+  @media (max-width: 760px) {
+    :root {
+      --header-h: 66px;
+    }
+    .header__cta {
+      display: none;
+    }
+    .header :global(.logo__name) {
+      font-size: 1.35rem;
+    }
+  }
+
+  /* drawer */
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(13, 22, 38, 0.45);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .drawer.is-open {
+    opacity: 1;
+  }
+  .drawer__panel {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(440px, 100%);
+    background: var(--ivory);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.4s var(--ease);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .drawer.is-open .drawer__panel {
+    transform: none;
+  }
+  .drawer__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem var(--gutter);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    background: var(--ivory);
+    z-index: 1;
+  }
+  .drawer__nav {
+    padding: 0.5rem var(--gutter);
+    display: grid;
+  }
+  .drawer__link,
+  .acc summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+  }
+  .acc summary::-webkit-details-marker {
+    display: none;
+  }
+  .acc summary :global(svg) {
+    transition: transform 0.3s var(--ease);
+  }
+  .acc[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  .acc__body {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1rem 0 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .acc__group {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .acc__group-title {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-600);
+    text-decoration: none;
+    margin-bottom: 0.25rem;
+  }
+  .acc__link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .acc__link :global(svg) {
+    color: var(--gold);
+  }
+  .drawer__foot {
+    margin-top: auto;
+    padding: 1.5rem var(--gutter) 2rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .drawer__phones {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .drawer__phones a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 800;
+    font-size: 1.15rem;
+    text-decoration: none;
+  }
+</style>
+
+<script>
+  // Desktop dropdowns: hover with intent delay + keyboard/touch support
+  const items = document.querySelectorAll<HTMLElement>('[data-dropdown]');
+  items.forEach((item) => {
+    const trigger = item.querySelector<HTMLAnchorElement>(':scope > a')!;
+    let t: number | undefined;
+    const open = () => {
+      clearTimeout(t);
+      items.forEach((o) => o !== item && close(o));
+      item.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+    };
+    const close = (el = item) => {
+      el.classList.remove('is-open');
+      el.querySelector(':scope > a')?.setAttribute('aria-expanded', 'false');
+    };
+    item.addEventListener('mouseenter', () => {
+      t = window.setTimeout(open, 80);
+    });
+    item.addEventListener('mouseleave', () => {
+      clearTimeout(t);
+      t = window.setTimeout(() => close(), 180);
+    });
+    item.addEventListener('focusin', open);
+    item.addEventListener('focusout', (e) => {
+      if (!item.contains(e.relatedTarget as Node)) close();
+    });
+    // touch devices: first tap opens, second follows the link
+    trigger.addEventListener('click', (e) => {
+      if (window.matchMedia('(hover: none)').matches && !item.classList.contains('is-open')) {
+        e.preventDefault();
+        open();
+      }
+    });
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        close();
+        trigger.focus();
+      }
+    });
+  });
+
+  // Sticky header state
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Mobile drawer
+  const drawer = document.querySelector<HTMLElement>('[data-drawer]')!;
+  const burger = document.querySelector<HTMLButtonElement>('[data-burger]')!;
+  const openDrawer = () => {
+    drawer.hidden = false;
+    requestAnimationFrame(() => drawer.classList.add('is-open'));
+    document.documentElement.style.overflow = 'hidden';
+    burger.setAttribute('aria-expanded', 'true');
+    drawer.querySelector<HTMLElement>('[data-drawer-close]')?.focus();
+  };
+  const closeDrawer = () => {
+    drawer.classList.remove('is-open');
+    document.documentElement.style.overflow = '';
+    burger.setAttribute('aria-expanded', 'false');
+    setTimeout(() => (drawer.hidden = true), 350);
+  };
+  burger.addEventListener('click', openDrawer);
+  drawer.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t === drawer || t.closest('[data-drawer-close]') || t.closest('a') || t.closest('[data-book]')) closeDrawer();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !drawer.hidden) closeDrawer();
+  });
+</script>
