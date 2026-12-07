@@ -615,19 +615,13 @@ textarea.input {
   border: 0;
   margin: 0;
 }
-.hide-mobile {
-  display: initial;
-}
 @media (max-width: 760px) {
   .hide-mobile {
     display: none !important;
   }
 }
-.show-mobile {
-  display: none !important;
-}
-@media (max-width: 760px) {
+@media (min-width: 761px) {
   .show-mobile {
-    display: initial !important;
+    display: none !important;
   }
 }
