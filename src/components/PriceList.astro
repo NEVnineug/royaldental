@@ -55,7 +55,8 @@ const { items, links = true, compact = false } = Astro.props;
     max-width: 52ch;
   }
   .plist__title {
-    font-weight: 700;
+    font-weight: 500;
+    letter-spacing: -0.01em;
     color: var(--ink);
   }
   .plist__pop {
@@ -73,7 +74,7 @@ const { items, links = true, compact = false } = Astro.props;
     align-items: center;
     gap: 0.3rem;
     font-size: var(--fs-xs);
-    font-weight: 700;
+    font-weight: 600;
     color: var(--gold-600);
     text-decoration: none;
   }
@@ -86,7 +87,8 @@ const { items, links = true, compact = false } = Astro.props;
     transform: translateY(-4px);
   }
   .plist__price {
-    font-weight: 800;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--ink);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;

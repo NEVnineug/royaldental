@@ -243,30 +243,31 @@ const schema = {
     object-position: center 25%;
   }
   .cfacts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 1px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     width: 100%;
-    background: var(--line);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    overflow: hidden;
   }
   .cfacts div {
+    flex: 1 1 140px;
     display: grid;
-    gap: 0.2rem;
-    padding: 1rem 1.1rem;
-    background: var(--paper);
+    gap: 0.25rem;
+    padding: 0.95rem 1.1rem;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    border: 1px solid var(--line-soft);
+    box-shadow: var(--shadow-sm);
   }
   .cfacts dt {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
   }
   .cfacts dd {
-    font-weight: 800;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--ink);
   }
   @media (max-width: 960px) {
@@ -383,9 +384,9 @@ const schema = {
     gap: 1rem;
     text-decoration: none;
     color: var(--ink);
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    font-weight: 600;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
   }
   .cnav__link span {
     display: grid;

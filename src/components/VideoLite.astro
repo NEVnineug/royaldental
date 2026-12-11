@@ -33,9 +33,10 @@ const { id, title = 'Відео Royal Dental', label } = Astro.props;
   .vlite {
     position: relative;
     aspect-ratio: 16 / 9;
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     overflow: hidden;
-    background: var(--navy);
+    isolation: isolate;
+    background: var(--grad-ink);
   }
   .vlite img {
     width: 100%;
@@ -60,34 +61,42 @@ const { id, title = 'Відео Royal Dental', label } = Astro.props;
     inset: 0;
     margin: auto;
     z-index: 1;
-    width: 72px;
-    height: 72px;
+    width: 76px;
+    height: 76px;
     border-radius: 50%;
-    border: 0;
+    border: 1px solid rgba(255, 255, 255, 0.5);
     display: grid;
     place-items: center;
     padding-left: 4px;
-    background: rgba(255, 255, 255, 0.92);
-    color: var(--ink);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #fff;
+    box-shadow:
+      0 0 0 10px rgba(255, 255, 255, 0.08),
+      0 10px 30px rgba(0, 0, 0, 0.3);
     transition: transform 0.3s var(--ease), background 0.3s, color 0.3s;
   }
   .vlite:hover .vlite__play,
   .vlite__play:focus-visible {
     transform: scale(1.08);
-    background: var(--gold);
-    color: #fff;
+    background: #fff;
+    color: var(--ink);
   }
   .vlite__label {
     position: absolute;
     left: 1rem;
-    bottom: 0.9rem;
+    bottom: 1rem;
     z-index: 1;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: #fff;
     font-size: var(--fs-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-weight: 600;
   }
   .vlite :global(iframe) {
     position: absolute;

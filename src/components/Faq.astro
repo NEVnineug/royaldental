@@ -45,22 +45,29 @@ const ld = {
   }
   .faq__item {
     background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    transition: border-color 0.3s, box-shadow 0.3s;
+    border: 1px solid var(--line-soft);
+    border-radius: 22px;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s,
+      background 0.3s;
+  }
+  .faq__item:hover {
+    box-shadow: var(--shadow-sm);
   }
   .faq__item[open] {
-    border-color: var(--gold-300);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow);
   }
   .faq__q {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 1.5rem;
-    padding: 1.25rem 1.5rem;
-    font-weight: 700;
+    padding: 1.2rem 1.2rem 1.2rem 1.5rem;
+    font-weight: 500;
     font-size: var(--fs-lg);
+    letter-spacing: -0.02em;
+    line-height: 1.35;
     color: var(--ink);
     cursor: pointer;
     list-style: none;
@@ -77,17 +84,17 @@ const ld = {
     flex: none;
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    background: var(--gold-100);
-    color: var(--gold-600);
+    background: var(--ivory);
+    color: var(--ink);
     transition: transform 0.35s var(--ease), background 0.3s, color 0.3s;
   }
   .faq__item[open] .faq__icon {
-    transform: rotate(45deg);
-    background: var(--gold);
-    color: #fff;
+    transform: rotate(135deg);
+    background: var(--ink);
+    color: var(--gold-300);
   }
   .faq__a {
     padding: 0 1.5rem 1.4rem;

@@ -40,6 +40,8 @@ const children = isHub
 
 const prices = getPrices(d.prices);
 const cases = await getCasesByIds(d.cases);
+const nb = d.benefits.length;
+const benefitCols = nb <= 4 ? Math.max(nb, 1) : nb % 3 === 0 || nb === 5 ? 3 : 4;
 const related = d.related.map((id) => all.find((s) => s.id === id)).filter((s): s is Service => !!s);
 const posts = (await getPosts()).filter((p) => p.data.service === service.id).slice(0, 3);
 const gallery = await Promise.all(d.gallery.map(async (g) => ({ ...g, zoom: await zoomSrc(g.src) })));
@@ -106,7 +108,7 @@ const schema = {
   {
     toc.length > 2 && (
       <nav class="subnav" aria-label="Розділи сторінки" data-subnav>
-        <div class="container subnav__inner">
+        <div class="subnav__inner">
           <ul role="list">
             {toc.map((t) => (
               <li>
@@ -115,7 +117,7 @@ const schema = {
             ))}
           </ul>
           <button class="btn btn--gold btn--sm subnav__cta" type="button" data-book data-service={service.id}>
-            Записатися
+            Записатися <Icon name="arrow-right" />
           </button>
         </div>
       </nav>
@@ -152,7 +154,7 @@ const schema = {
               Чому <em class="accent">{d.menuTitle.toLowerCase()}</em> в Royal Dental
             </h2>
           </div>
-          <ul class="benefits" role="list">
+          <ul class="benefits" role="list" style={`--cols:${benefitCols}`}>
             {d.benefits.map((b, i) => (
               <li class="benefit" data-reveal style={`--delay:${i * 60}ms`}>
                 <span class="benefit__num">{String(i + 1).padStart(2, '0')}</span>
@@ -376,69 +378,81 @@ const schema = {
 <style>
   .facts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    overflow: hidden;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.5rem;
   }
   .facts div {
     display: grid;
-    gap: 0.2rem;
-    padding: 1rem 1.1rem;
-    background: var(--paper);
+    gap: 0.15rem;
+    padding: 0.85rem 1rem;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid var(--line-soft);
   }
   .facts dt {
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
   }
   .facts dd {
-    font-weight: 800;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--ink);
   }
 
-  /* sticky in-page nav */
+  /* sticky in-page nav (floating pill) */
   .subnav {
     position: sticky;
-    top: var(--header-h);
+    top: calc(var(--header-h) - 4px);
     z-index: 20;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-block: 1px solid var(--line);
+    padding-inline: clamp(0.5rem, 0.2rem + 1.4vw, 1.5rem);
+    pointer-events: none;
   }
   .subnav__inner {
+    pointer-events: auto;
     display: flex;
     align-items: center;
     gap: 1rem;
-    min-height: 56px;
+    max-width: var(--container);
+    min-height: 54px;
+    margin-inline: auto;
+    padding: 5px 5px 5px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 10px 30px -20px rgba(11, 18, 32, 0.35);
+    backdrop-filter: saturate(1.6) blur(18px);
+    -webkit-backdrop-filter: saturate(1.6) blur(18px);
   }
   .subnav ul {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.15rem;
     overflow-x: auto;
     scrollbar-width: none;
     flex: 1;
   }
   .subnav a {
     display: block;
-    padding: 0.5rem 0.9rem;
+    padding: 0.55rem 1rem;
     border-radius: 999px;
     font-size: var(--fs-sm);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--muted);
     text-decoration: none;
     white-space: nowrap;
-    transition: background 0.2s, color 0.2s;
+    transition:
+      background 0.25s,
+      color 0.25s;
   }
-  .subnav a:hover,
-  .subnav a.is-active {
-    background: var(--gold-100);
+  .subnav a:hover {
     color: var(--ink);
+    background: rgba(11, 18, 32, 0.05);
+  }
+  .subnav a.is-active {
+    background: var(--ink);
+    color: #fff;
   }
   @media (max-width: 760px) {
     .subnav__cta {
@@ -449,47 +463,61 @@ const schema = {
   /* benefits */
   .benefits {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-    gap: 0;
-    border-top: 1px solid var(--line);
+    grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+    gap: 1rem;
+  }
+  @media (max-width: 1080px) {
+    .benefits {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .benefits {
+      grid-template-columns: 1fr;
+    }
   }
   .benefit {
     display: grid;
     gap: 0.75rem;
     align-content: start;
-    padding: 2rem 1.75rem 2rem 0;
+    padding: 1.6rem;
+    border-radius: var(--radius-lg);
+    background: var(--ivory);
+    border: 1px solid var(--line-soft);
+    transition:
+      transform 0.45s var(--ease),
+      box-shadow 0.45s var(--ease),
+      background 0.45s;
   }
-  .benefit + .benefit {
-    padding-left: 1.75rem;
-    border-left: 1px solid var(--line);
+  .benefit:hover {
+    transform: translateY(-4px);
+    background: #fff;
+    box-shadow: var(--shadow);
   }
   .benefit__num {
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    color: var(--gold);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    background: var(--grad-ink);
+    color: var(--gold-300);
+    font-size: var(--fs-xs);
+    font-weight: 600;
   }
   .benefit h3 {
-    font-size: 1.45rem;
+    font-size: 1.3rem;
   }
   .benefit p {
     font-size: var(--fs-sm);
     color: var(--muted);
   }
-  @media (max-width: 1100px) {
-    .benefit + .benefit {
-      border-left: 0;
-      padding-left: 0;
-    }
-    .benefit {
-      border-bottom: 1px solid var(--line);
-      padding-right: 0;
-    }
-  }
 
   /* article + aside */
   .article {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 360px;
     gap: clamp(2rem, 1rem + 4vw, 5rem);
     align-items: start;
   }
@@ -501,59 +529,70 @@ const schema = {
     top: calc(var(--header-h) + 80px);
   }
   .book-card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
     display: grid;
     gap: 1rem;
     padding: 1.75rem;
-    border-radius: var(--radius);
-    background: var(--paper);
-    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(90% 60% at 100% 0%, rgba(226, 199, 159, 0.4), transparent 70%),
+      var(--paper);
+    border: 1px solid var(--line-soft);
     box-shadow: var(--shadow);
   }
   .book-card__icon {
     display: grid;
     place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    background: var(--gold-100);
-    color: var(--gold-600);
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--grad-ink);
+    color: var(--gold-300);
   }
   .book-card__title {
-    font-family: var(--font-display);
-    font-size: 1.7rem;
-    font-weight: 600;
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: -0.035em;
     color: var(--ink);
     line-height: 1.1;
   }
   .book-card__price {
     display: grid;
     font-size: 1.5rem;
-    font-weight: 800;
+    font-weight: 500;
+    letter-spacing: -0.03em;
     color: var(--ink);
   }
   .book-card__price small {
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
-    font-weight: 700;
+    font-weight: 600;
   }
   .book-card__perks {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.55rem;
     font-size: var(--fs-sm);
     padding-block: 1rem;
-    border-block: 1px solid var(--line);
+    border-block: 1px dashed var(--line);
   }
   .book-card__perks li {
     display: flex;
-    gap: 0.5rem;
+    gap: 0.55rem;
     align-items: flex-start;
   }
   .book-card__perks :global(svg) {
-    color: var(--gold);
-    margin-top: 4px;
     flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    padding: 3px;
+    border-radius: 50%;
+    background: var(--gold-100);
+    color: var(--gold-600);
   }
   .book-card__phones {
     display: grid;
@@ -564,7 +603,7 @@ const schema = {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--ink);
     text-decoration: none;
   }
@@ -580,8 +619,8 @@ const schema = {
   /* steps */
   .steps {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 1rem;
     counter-reset: step;
   }
   .step {
@@ -589,23 +628,31 @@ const schema = {
     display: grid;
     gap: 0.75rem;
     align-content: start;
-    padding: 1.75rem 1.5rem;
-    border-radius: var(--radius);
+    padding: 1.6rem;
+    border-radius: var(--radius-lg);
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--line-dark);
+    transition:
+      background 0.4s,
+      transform 0.45s var(--ease);
+  }
+  .step:hover {
+    background: rgba(255, 255, 255, 0.07);
+    transform: translateY(-4px);
   }
   .step__num {
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 0.75rem;
     border-radius: 50%;
-    background: var(--gold);
-    color: #fff;
-    font-weight: 800;
+    background: var(--grad-gold);
+    color: var(--ink);
+    font-weight: 600;
   }
   .step h3 {
-    font-size: 1.4rem;
+    font-size: 1.25rem;
   }
   .step p {
     font-size: var(--fs-sm);
@@ -615,6 +662,7 @@ const schema = {
   .gallery {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+    grid-auto-flow: dense;
     gap: 1rem;
   }
   .gallery li {
@@ -631,16 +679,16 @@ const schema = {
     position: relative;
     display: block;
     height: 100%;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     overflow: hidden;
   }
-  .gallery img {
+  .gallery :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.7s var(--ease);
+    transition: transform 0.9s var(--ease);
   }
-  .gallery a:hover img {
+  .gallery a:hover :global(img) {
     transform: scale(1.05);
   }
   .gallery__zoom {
@@ -649,21 +697,27 @@ const schema = {
     bottom: 0.75rem;
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(8px);
     color: var(--ink);
     opacity: 0;
-    transition: opacity 0.3s;
+    transform: scale(0.8);
+    transition:
+      opacity 0.3s,
+      transform 0.4s var(--ease);
   }
   .gallery a:hover .gallery__zoom,
   .gallery a:focus-visible .gallery__zoom {
     opacity: 1;
+    transform: none;
   }
   @media (max-width: 760px) {
     .gallery {
       grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
     }
     .gallery__wide {
       grid-row: auto;
@@ -686,9 +740,9 @@ const schema = {
   }
   .prices__list {
     padding: 0.5rem 2rem;
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     background: var(--ivory);
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-soft);
   }
   @media (max-width: 960px) {
     .prices {
@@ -716,16 +770,18 @@ const schema = {
   .post-link {
     display: grid;
     gap: 0.3rem;
-    padding: 1.1rem 1.25rem;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
+    padding: 1.1rem 1.35rem;
+    border-radius: 22px;
+    border: 1px solid var(--line-soft);
     background: var(--paper);
     text-decoration: none;
     color: inherit;
-    transition: border-color 0.3s, transform 0.3s var(--ease);
+    transition:
+      box-shadow 0.3s,
+      transform 0.35s var(--ease);
   }
   .post-link:hover {
-    border-color: var(--gold-300);
+    box-shadow: var(--shadow);
     transform: translateY(-2px);
   }
   .post-link__meta {
@@ -733,11 +789,11 @@ const schema = {
     color: var(--muted);
   }
   .post-link__title {
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 600;
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: -0.025em;
     color: var(--ink);
-    line-height: 1.2;
+    line-height: 1.25;
   }
 </style>
 

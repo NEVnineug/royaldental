@@ -21,17 +21,19 @@ const hasAside = Astro.slots.has('aside');
 ---
 
 <section class:list={['phero', { 'phero--media': image, 'phero--center': center && !image }]}>
-  <div class="container phero__grid">
-    <div class="phero__text">
-      {crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
-      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-      <h1>
-        {title}
-        {accent && <em class="accent"> {accent}</em>}
-      </h1>
-      {lead && <p class="lead">{lead}</p>}
-      {hasActions && <div class="phero__actions"><slot /></div>}
-      {hasAside && <div class="phero__aside"><slot name="aside" /></div>}
+  <div class="phero__grid">
+    <div class="phero__card">
+      <div class="phero__text">
+        {crumbs.length > 0 && <Breadcrumbs items={crumbs} />}
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h1>
+          {title}
+          {accent && <em class="accent"> {accent}</em>}
+        </h1>
+        {lead && <p class="lead">{lead}</p>}
+        {hasActions && <div class="phero__actions"><slot /></div>}
+        {hasAside && <div class="phero__aside"><slot name="aside" /></div>}
+      </div>
     </div>
     {
       image && (
@@ -53,24 +55,53 @@ const hasAside = Astro.slots.has('aside');
 
 <style>
   .phero {
-    padding-block: clamp(2rem, 1rem + 3vw, 3.5rem) clamp(3rem, 2rem + 4vw, 5.5rem);
-    background:
-      radial-gradient(1200px 500px at 85% -10%, rgba(180, 138, 82, 0.12), transparent 60%),
-      var(--ivory);
+    padding-block: clamp(0.5rem, 0.2rem + 1vw, 1rem) clamp(1.5rem, 1rem + 2vw, 3rem);
   }
   .phero__grid {
     display: grid;
-    gap: clamp(2rem, 1rem + 3vw, 4rem);
-    align-items: center;
+    gap: clamp(0.6rem, 0.3rem + 0.8vw, 1rem);
+    max-width: calc(var(--container) + var(--gutter) * 2 + 80px);
+    margin-inline: auto;
+    padding-inline: clamp(0.5rem, 0.2rem + 1.4vw, 1.5rem);
   }
   .phero--media .phero__grid {
-    grid-template-columns: 1.05fr 0.95fr;
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+  .phero__card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-items: center;
+    min-height: clamp(300px, 22vw + 150px, 440px);
+    padding: clamp(1.5rem, 0.8rem + 3.2vw, 4rem);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(70% 100% at 100% 0%, rgba(226, 199, 159, 0.42), transparent 60%),
+      radial-gradient(60% 70% at 0% 100%, rgba(255, 255, 255, 0.9), transparent 70%),
+      linear-gradient(180deg, #fff 0%, #faf8f4 100%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 1px 0 #fff inset, var(--shadow-sm);
+  }
+  .phero__card::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 640px;
+    height: 640px;
+    right: -260px;
+    top: -340px;
+    border-radius: 50%;
+    border: 1px solid rgba(195, 154, 99, 0.22);
+    box-shadow:
+      0 0 0 60px rgba(195, 154, 99, 0.04),
+      0 0 0 120px rgba(195, 154, 99, 0.03);
   }
   .phero__text {
     display: grid;
     gap: 1.25rem;
     justify-items: start;
-    max-width: 780px;
+    max-width: 820px;
   }
   .phero--center .phero__text {
     margin-inline: auto;
@@ -78,10 +109,10 @@ const hasAside = Astro.slots.has('aside');
     justify-items: center;
   }
   .phero h1 {
-    margin-top: 0.75rem;
+    font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.6rem);
   }
   .phero :global(.crumbs) {
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
   }
   .phero__actions {
     display: flex;
@@ -91,16 +122,18 @@ const hasAside = Astro.slots.has('aside');
   }
   .phero__aside {
     width: 100%;
-    margin-top: 1rem;
+    margin-top: 0.75rem;
   }
   .phero__media {
     position: relative;
-    border-radius: var(--radius-lg);
+    min-height: 320px;
+    border-radius: var(--radius-xl);
     overflow: hidden;
-    aspect-ratio: 5 / 4;
-    box-shadow: var(--shadow-lg);
+    background: var(--sand);
   }
-  .phero__media img {
+  .phero__media :global(img) {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -110,7 +143,17 @@ const hasAside = Astro.slots.has('aside');
       grid-template-columns: 1fr;
     }
     .phero__media {
+      min-height: 0;
       aspect-ratio: 16 / 11;
+      order: -1;
+    }
+    .phero__card {
+      min-height: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .phero__actions :global(.btn) {
+      flex: 1 1 100%;
     }
   }
 </style>
